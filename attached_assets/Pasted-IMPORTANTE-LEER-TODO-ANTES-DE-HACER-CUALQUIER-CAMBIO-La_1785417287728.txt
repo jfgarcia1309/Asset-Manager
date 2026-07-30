@@ -1,0 +1,121 @@
+IMPORTANTE - LEER TODO ANTES DE HACER CUALQUIER CAMBIO.
+
+La imagen adjunta es la REFERENCIA OFICIAL del proyecto.
+
+A partir de este momento esa imagen será el diseño maestro del sistema.
+
+NO quiero que generes un dashboard nuevo.
+
+NO quiero que reescribas el proyecto.
+
+NO quiero que reemplaces componentes.
+
+Quiero que trabajes SOBRE EL PROYECTO ACTUAL.
+
+La misión es evolucionar el dashboard existente hasta que sea prácticamente idéntico a la imagen de referencia.
+
+==================================================================
+
+PROHIBIDO CAMBIAR
+
+- La estructura general
+- El layout
+- La posición de cada panel
+- La ubicación de cada gráfico
+- La ubicación de las tarjetas KPI
+- El formulario
+- La tabla
+- El ranking
+- Los gráficos
+- El header
+- Los colores principales
+- La identidad visual
+- El estilo corporativo
+- La tipografía
+- La jerarquía visual
+
+Todo debe permanecer igual.
+
+==================================================================
+
+OBJETIVO
+
+Quiero que el dashboard actual evolucione para verse prácticamente igual a la imagen de referencia.
+
+No quiero un rediseño.
+
+Quiero un perfeccionamiento.
+
+==================================================================
+
+MEJORAS A REALIZAR
+
+1. Elimina completamente el scroll horizontal.
+
+Todo el dashboard debe caber completo en una pantalla Full HD (1920x1080) sin mover la barra horizontal.
+
+2. Optimiza los espacios.
+
+Mejora márgenes, paddings y tamaños para aprovechar mejor el ancho disponible.
+
+3. Mantén el dashboard completamente responsive.
+
+4. La tabla debe tener scroll interno cuando existan muchos registros.
+
+Nunca debe crecer el dashboard completo.
+
+5. Mejora únicamente detalles visuales.
+
+- sombras
+- bordes
+- radios
+- iconografía
+- espaciados
+- degradados
+- efectos hover
+
+Sin cambiar el diseño.
+
+6. Mantén exactamente los mismos componentes.
+
+No agregues componentes nuevos.
+
+No elimines componentes.
+
+No reorganices nada.
+
+==================================================================
+
+IMPORTANTE
+
+No quiero nuevas funcionalidades.
+
+No quiero Firebase.
+
+No quiero Supabase.
+
+No quiero Login.
+
+No quiero Base de Datos.
+
+No quiero Backend.
+
+No quiero autenticación.
+
+No quiero nuevos módulos.
+
+No quiero nuevas páginas.
+
+No quiero nuevas pestañas.
+
+No quiero modificar la lógica.
+
+==================================================================
+
+El objetivo de esta tarea es únicamente perfeccionar la interfaz actual hasta que sea prácticamente idéntica a la imagen de referencia.
+
+Cuando termines, DETENTE.
+
+No continúes agregando funciones.
+
+Esperaré a revisar el resultado antes de darte la siguiente tarea.
