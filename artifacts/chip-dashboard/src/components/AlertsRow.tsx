@@ -1,38 +1,109 @@
-import { AlertTriangle, Target } from 'lucide-react';
-import { MOCK_ALERTS } from '@/data/mockData';
+import { AlertTriangle } from 'lucide-react';
+import { MOCK_REGISTROS } from '@/data/mockData';
 import { COMMISSION_FLOORS, formatCOP } from '@/data/commissionConfig';
 
-export function AlertsRow() {
-  const alertStyles: Record<string, { bg: string; border: string; text: string }> = {
-    warning: { bg: 'rgba(234,179,8,0.08)',  border: 'rgba(234,179,8,0.25)',  text: '#eab308' },
-    danger:  { bg: 'rgba(239,68,68,0.08)',  border: 'rgba(239,68,68,0.25)',  text: '#ef4444' },
-    fire:    { bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.25)', text: '#f97316' },
-  };
+type Registro = typeof MOCK_REGISTROS[number];
+
+interface AlertsRowProps {
+  registros: Registro[];
+}
+
+// States that are considered "resolved" — no alert needed
+const RESOLVED_STATES = new Set([
+  'YA TIENE EL CHIP',
+  'YA LE LLEGÓ EL CHIP A DOMICILIO',
+]);
+
+function parseDMY(date: string): Date {
+  const [d, m, y] = date.split('/').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function daysSince(date: Date): number {
+  const now = new Date();
+  return Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+function urgencyMessage(days: number): string {
+  if (days >= 7) return 'Debe realizar gestión inmediatamente.';
+  if (days >= 5) return 'No existe seguimiento.';
+  return 'Estado sigue sin actualizar.';
+}
+
+function alertType(days: number): 'warning' | 'fire' | 'danger' {
+  if (days >= 7) return 'danger';
+  if (days >= 5) return 'fire';
+  return 'warning';
+}
+
+const ALERT_STYLES = {
+  warning: { bg: 'rgba(234,179,8,0.08)',  border: 'rgba(234,179,8,0.25)',  icon: '⚠️',  label: 'rgba(234,179,8,1)'  },
+  fire:    { bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.25)', icon: '🔥', label: 'rgba(249,115,22,1)' },
+  danger:  { bg: 'rgba(239,68,68,0.08)',  border: 'rgba(239,68,68,0.25)',  icon: '🔴', label: 'rgba(239,68,68,1)'  },
+};
+
+export function AlertsRow({ registros }: AlertsRowProps) {
+  // Build alerts from real records: overdue FVC + unresolved state
+  const alerts = registros
+    .filter(r => {
+      if (RESOLVED_STATES.has(r.estado)) return false;
+      const fvcDate = parseDMY(r.fvc);
+      return daysSince(fvcDate) > 0;
+    })
+    .map(r => ({
+      id: r.id,
+      asesor: r.asesor,
+      cliente: r.cliente,
+      days: daysSince(parseDMY(r.fvc)),
+    }))
+    .sort((a, b) => b.days - a.days) // most overdue first
+    .slice(0, 4);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr_1fr] gap-3">
 
-      {/* ALERTS */}
+      {/* ALERTAS DEL SISTEMA */}
       <div className="bg-card border border-border/60 rounded-xl p-4 shadow-lg flex flex-col gap-3">
         <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
           Alertas del Sistema
         </h2>
-        <div className="flex flex-col gap-2 flex-1 justify-center">
-          {MOCK_ALERTS.map(alert => {
-            const s = alertStyles[alert.type];
-            return (
-              <div
-                key={alert.id}
-                className="flex items-start gap-2.5 p-2.5 rounded-lg border text-xs font-medium"
-                style={{ backgroundColor: s.bg, borderColor: s.border, color: s.text }}
-              >
-                <span className="text-base shrink-0 mt-[-2px]">{alert.icon}</span>
-                <span className="leading-snug">{alert.text}</span>
-              </div>
-            );
-          })}
-        </div>
+
+        {alerts.length === 0 ? (
+          <div className="flex-1 flex items-center justify-center">
+            <p className="text-xs text-muted-foreground/60 text-center">
+              Sin alertas pendientes.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2 flex-1 justify-center">
+            {alerts.map(alert => {
+              const type = alertType(alert.days);
+              const s = ALERT_STYLES[type];
+              return (
+                <div
+                  key={alert.id}
+                  className="flex flex-col gap-0.5 p-2.5 rounded-lg border text-xs"
+                  style={{ backgroundColor: s.bg, borderColor: s.border }}
+                >
+                  <div className="flex items-center gap-1.5 font-bold text-white">
+                    <span>{s.icon}</span>
+                    <span>{alert.asesor}</span>
+                  </div>
+                  <p className="text-muted-foreground pl-5">
+                    Cliente: <span className="text-white/80">{alert.cliente}</span>
+                  </p>
+                  <p className="text-muted-foreground pl-5">
+                    Han pasado <span className="font-bold" style={{ color: s.label }}>{alert.days} {alert.days === 1 ? 'día' : 'días'}</span> desde la FVC.
+                  </p>
+                  <p className="pl-5 font-medium" style={{ color: s.label }}>
+                    {urgencyMessage(alert.days)}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* ESQUEMA DE COMISIONES CONFIGURABLE */}
@@ -89,25 +160,9 @@ export function AlertsRow() {
         </div>
       </div>
 
-      {/* OBJETIVO */}
-      <div
-        className="bg-card border border-border/60 rounded-xl p-4 shadow-lg flex flex-col items-center justify-center gap-3 text-center"
-        style={{ boxShadow: '0 4px 24px -4px rgba(234,179,8,0.15)' }}
-      >
-        <div className="w-14 h-14 rounded-full flex items-center justify-center bg-amber-500/10 border-2 border-amber-500/30">
-          <Target className="w-7 h-7 text-amber-400" />
-        </div>
-        <div>
-          <p className="text-xs font-bold tracking-widest text-amber-400 uppercase mb-2">Objetivo</p>
-          <p className="text-sm font-bold text-white leading-snug">
-            Que cada asesor vea su progreso, se motive y gane más.
-          </p>
-        </div>
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-amber-500/30 to-transparent" />
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
-          Dashboard diseñado para visibilidad total del uso de chip y rendimiento por asesor.
-        </p>
-      </div>
+      {/* OBJETIVO — panel vacío */}
+      <div className="bg-card border border-border/60 rounded-xl shadow-lg" />
+
     </div>
   );
 }

@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { MOCK_ADVISORS, MOCK_STATES, MOCK_REGISTROS } from '@/data/mockData';
 import { Calendar, Save, User, Hash, Truck } from 'lucide-react';
 
+type Registro = typeof MOCK_REGISTROS[number];
+
+interface BottomRowProps {
+  registros: Registro[];
+  setRegistros: React.Dispatch<React.SetStateAction<Registro[]>>;
+}
+
 const ESTADO_STYLES: Record<string, { bg: string; border: string; text: string }> = {
   'YA TIENE EL CHIP':                  { bg: 'rgba(34,197,94,0.12)',   border: 'rgba(34,197,94,0.35)',   text: '#22c55e' },
   'EN ESPERA DEL CHIP':                { bg: 'rgba(234,179,8,0.12)',   border: 'rgba(234,179,8,0.35)',   text: '#eab308' },
@@ -19,16 +26,14 @@ const inputClass =
 const iconInputClass =
   'w-full bg-background border border-border/60 rounded-lg py-2 pl-9 pr-3 text-sm text-white focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/30 placeholder:text-muted-foreground/40 transition-colors';
 
-export function BottomRow() {
-  const [registros, setRegistros] = useState(MOCK_REGISTROS);
-
-  const [asesor, setAsesor]   = useState(MOCK_ADVISORS[0].name);
-  const [fecha, setFecha]     = useState('2026-05-02');
-  const [dn, setDn]           = useState('');
-  const [cliente, setCliente] = useState('');
-  const [fvc, setFvc]         = useState('');
-  const [entrega, setEntrega] = useState('CAC');
-  const [estado, setEstado]   = useState(MOCK_STATES[0].label);
+export function BottomRow({ registros, setRegistros }: BottomRowProps) {
+  const [formAsesor, setFormAsesor] = useState(MOCK_ADVISORS[0].name);
+  const [fecha, setFecha]           = useState('2026-05-02');
+  const [dn, setDn]                 = useState('');
+  const [cliente, setCliente]       = useState('');
+  const [fvc, setFvc]               = useState('');
+  const [entrega, setEntrega]       = useState('CAC');
+  const [estado, setEstado]         = useState(MOCK_STATES[0].label);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,18 +44,18 @@ export function BottomRow() {
       return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
     };
 
-    setRegistros([
+    setRegistros(prev => [
       {
         id: `r${Date.now()}`,
         fecha: fmt(fecha),
-        asesor,
+        asesor: formAsesor,
         dn,
         cliente,
         fvc: fmt(fvc),
         entrega,
         estado,
       },
-      ...registros,
+      ...prev,
     ]);
     setDn('');
     setCliente('');
@@ -67,18 +72,16 @@ export function BottomRow() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 flex-1">
           <div className="grid grid-cols-2 gap-3">
-            {/* Asesor */}
             <div className="space-y-1">
               <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Asesor</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-                <select value={asesor} onChange={e => setAsesor(e.target.value)} className={iconInputClass}>
+                <select value={formAsesor} onChange={e => setFormAsesor(e.target.value)} className={iconInputClass}>
                   {MOCK_ADVISORS.map(a => <option key={a.id} value={a.name}>{a.name}</option>)}
                 </select>
               </div>
             </div>
 
-            {/* Fecha */}
             <div className="space-y-1">
               <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Fecha</label>
               <div className="relative">
@@ -88,43 +91,25 @@ export function BottomRow() {
             </div>
           </div>
 
-          {/* DN Cliente */}
           <div className="space-y-1">
             <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">DN Cliente</label>
             <div className="relative">
               <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Número celular"
-                value={dn}
-                onChange={e => setDn(e.target.value)}
-                required
-                className={iconInputClass}
-              />
+              <input type="text" placeholder="Número celular" value={dn} onChange={e => setDn(e.target.value)} required className={iconInputClass} />
             </div>
           </div>
 
-          {/* Nombre Cliente */}
           <div className="space-y-1">
             <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Nombre Cliente</label>
-            <input
-              type="text"
-              placeholder="Nombre completo"
-              value={cliente}
-              onChange={e => setCliente(e.target.value)}
-              required
-              className={inputClass}
-            />
+            <input type="text" placeholder="Nombre completo" value={cliente} onChange={e => setCliente(e.target.value)} required className={inputClass} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            {/* FVC */}
             <div className="space-y-1">
               <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider truncate block">FVC / Ventana Cambio</label>
               <input type="date" value={fvc} onChange={e => setFvc(e.target.value)} required className={`${inputClass} [color-scheme:dark]`} />
             </div>
 
-            {/* Tipo de Entrega */}
             <div className="space-y-1">
               <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Tipo de Entrega</label>
               <div className="relative">
@@ -137,7 +122,6 @@ export function BottomRow() {
             </div>
           </div>
 
-          {/* Estado */}
           <div className="space-y-1">
             <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Estado</label>
             <select value={estado} onChange={e => setEstado(e.target.value)} className={inputClass}>
@@ -165,7 +149,6 @@ export function BottomRow() {
           </h2>
         </div>
 
-        {/* Scrollable table container with sticky header */}
         <div className="flex-1 overflow-auto max-h-[280px]">
           <table className="w-full text-left border-collapse min-w-[760px]">
             <thead className="sticky top-0 z-10">

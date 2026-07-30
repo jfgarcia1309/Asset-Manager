@@ -10,11 +10,16 @@ import { AnalyticsRow } from '@/components/AnalyticsRow';
 import { MotivationRow } from '@/components/MotivationRow';
 import { BottomRow } from '@/components/BottomRow';
 import { AlertsRow } from '@/components/AlertsRow';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { MOCK_REGISTROS } from '@/data/mockData';
 
 const queryClient = new QueryClient();
 
+type Registro = typeof MOCK_REGISTROS[number];
+
 function Dashboard() {
+  const [registros, setRegistros] = useState<Registro[]>(MOCK_REGISTROS);
+
   useEffect(() => {
     document.documentElement.classList.add('dark');
   }, []);
@@ -26,8 +31,8 @@ function Dashboard() {
       <ChartRow />
       <AnalyticsRow />
       <MotivationRow />
-      <BottomRow />
-      <AlertsRow />
+      <BottomRow registros={registros} setRegistros={setRegistros} />
+      <AlertsRow registros={registros} />
     </div>
   );
 }
