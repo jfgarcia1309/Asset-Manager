@@ -1,0 +1,160 @@
+Actúa como un Senior Frontend Engineer, Senior UI/UX Designer y experto en dashboards empresariales.
+
+Usa la imagen adjunta únicamente como referencia visual para el estilo, la distribución, la jerarquía de la información y el nivel de acabado. No copies recursos gráficos específicos; crea una implementación original inspirada en esa referencia.
+
+Quiero construir un dashboard profesional para el seguimiento del uso de chips de una operación comercial.
+
+Tecnologías:
+- HTML5
+- CSS3
+- JavaScript ES2024
+- Chart.js
+- Font Awesome
+- Google Fonts (Inter)
+
+No uses Bootstrap.
+No uses Tailwind.
+No uses plantillas.
+No uses frameworks.
+
+Debe ser completamente responsive.
+
+========================
+
+ESTRUCTURA
+
+1. Header
+- Título: DASHBOARD USO DE CHIP
+- Subtítulo: Día tras día
+- Texto: Inicio de operación: 01/02/2026
+- Selector de rango de fechas
+- Selector de asesor
+
+2. Primera fila
+Seis tarjetas KPI:
+
+• Ventas Totales
+• Uso (Ya tiene chip)
+• No Uso
+• Pendientes
+• % Cumplimiento
+• Meta % Uso
+
+Cada tarjeta debe incluir:
+- icono
+- valor grande
+- título
+- color propio
+- esquinas redondeadas
+- sombra suave
+- hover elegante
+
+3. Segunda fila
+
+Panel izquierdo
+Gráfico Doughnut
+Uso vs No Uso
+
+Panel central
+Gráfico Barras
+Ventas
+Uso
+No Uso
+
+Panel derecho
+Ranking de asesores
+Barras horizontales
+
+4. Tercera fila
+
+Estados actuales
+
+Uso por tipo de entrega
+
+Top asesores
+
+5. Cuarta fila
+
+Formulario
+
+Campos:
+
+DN Cliente
+
+Nombre Cliente
+
+FVC
+
+Entrega
+
+Estado
+
+Botón Guardar Registro
+
+A la derecha
+
+Tabla moderna con registros.
+
+========================
+
+DISEÑO
+
+Tema oscuro corporativo.
+
+Azules oscuros.
+
+Verdes corporativos.
+
+Rojos corporativos.
+
+Naranjas corporativos.
+
+Morados corporativos.
+
+Aspecto premium.
+
+No minimalista.
+
+No estilo Apple.
+
+No estilo Material.
+
+Debe parecer un software empresarial.
+
+Usar CSS Grid y Flexbox.
+
+Todos los paneles deben tener el mismo lenguaje visual.
+
+Mucho espacio.
+
+Buena jerarquía.
+
+Excelentes sombras.
+
+Buenas transiciones.
+
+========================
+
+GRÁFICOS
+
+Usar Chart.js.
+
+Animaciones suaves.
+
+Tooltips modernos.
+
+Leyendas limpias.
+
+========================
+
+IMPORTANTE
+
+No implementar todavía backend.
+
+No implementar base de datos.
+
+No implementar autenticación.
+
+Solo construir una interfaz de altísima calidad lista para conectar posteriormente con la lógica del negocio.
+
+El objetivo es obtener un dashboard empresarial muy profesional con un acabado visual de primer nivel.

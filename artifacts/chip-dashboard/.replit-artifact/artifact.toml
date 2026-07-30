@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Dashboard USO DE CHIP"
+version = "1.0.0"
+id = "artifacts/chip-dashboard"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23666
+
+[services.development]
+run = "pnpm --filter @workspace/chip-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/chip-dashboard", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/chip-dashboard/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23666"
+BASE_PATH = "/"
