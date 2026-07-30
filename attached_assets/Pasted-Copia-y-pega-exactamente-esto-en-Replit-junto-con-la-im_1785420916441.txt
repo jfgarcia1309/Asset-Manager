@@ -1,0 +1,332 @@
+Copia y pega exactamente esto en Replit junto con la imagen de referencia:
+
+---
+
+# IMPORTANTE - LEER TODO ANTES DE HACER CUALQUIER CAMBIO
+
+La imagen adjunta es la **REFERENCIA OFICIAL Y ABSOLUTA** del proyecto.
+
+A partir de este momento esa imagen será el **DISEÑO MAESTRO** del sistema.
+
+## PROHIBIDO
+
+NO quiero un dashboard nuevo.
+
+NO quiero un rediseño.
+
+NO quiero reinterpretaciones.
+
+NO quiero creatividad.
+
+NO quiero nuevas ideas.
+
+NO quiero reemplazar componentes.
+
+NO quiero cambiar la arquitectura.
+
+NO quiero cambiar tecnologías.
+
+NO quiero modificar la lógica existente.
+
+NO quiero eliminar funcionalidades.
+
+NO quiero mover componentes de lugar.
+
+NO quiero cambiar la estructura de carpetas.
+
+NO quiero nuevas páginas.
+
+NO quiero Login.
+
+NO quiero Firebase.
+
+NO quiero Supabase.
+
+NO quiero Backend.
+
+NO quiero Base de Datos.
+
+NO quiero autenticación.
+
+NO quiero romper absolutamente nada de lo que ya funciona.
+
+Trabaja EXCLUSIVAMENTE sobre el proyecto actual.
+
+---
+
+# TECNOLOGÍA
+
+Conservar exactamente:
+
+* React
+* Vite
+* TypeScript
+* TailwindCSS
+* shadcn/ui
+* Recharts
+* Componentes existentes
+* Hooks existentes
+* Estados existentes
+* Arquitectura existente
+
+NO reemplazar ninguna tecnología.
+
+---
+
+# OBJETIVO
+
+Quiero que el dashboard actual evolucione hasta verse prácticamente **IDÉNTICO** a la imagen adjunta.
+
+No quiero aproximaciones.
+
+No quiero reinterpretaciones.
+
+Quiero una réplica visual casi perfecta.
+
+---
+
+# CAMBIOS A REALIZAR
+
+## 1. Eliminar completamente el scroll horizontal.
+
+Todo el dashboard debe verse completo en una pantalla 1920x1080 sin mover la barra inferior.
+
+Optimizar:
+
+* Grid
+* Columnas
+* Márgenes
+* Padding
+* Espacios
+* Anchos
+
+Sin eliminar información.
+
+---
+
+## 2. Mejorar el Header.
+
+Debe verse igual a la imagen:
+
+* Título grande
+* Subtítulo
+* Fecha
+* Filtros alineados
+* Mejor espaciado
+
+---
+
+## 3. Mejorar las KPI Cards.
+
+Mantener exactamente las mismas tarjetas pero con:
+
+* Bordes superiores de colores
+* Glow
+* Iconos más grandes
+* Sombras
+* Hover elegante
+* Tipografía igual a la referencia
+
+---
+
+## 4. Mejorar TODOS los gráficos.
+
+NO reemplazar Recharts.
+
+Solo mejorar:
+
+* Colores
+* Barras
+* Etiquetas
+* Animaciones
+* Tooltips
+* Espaciados
+* Tamaños
+
+Igual a la imagen.
+
+---
+
+## 5. Mejorar el Ranking.
+
+Debe verse igual a la referencia.
+
+Agregar:
+
+* Medallas
+* Color por posición
+* Líneas en uso
+* Comisión
+* %
+* Mejor diseño
+
+---
+
+## 6. Agregar exactamente el PANEL DE COMISIONES de la imagen.
+
+Debe mostrar:
+
+* Piso actual
+* Líneas en uso
+* Líneas mínimas
+* Líneas máximas
+* Cuántas líneas faltan
+* Comisión actual
+* Próxima comisión
+* Incremento esperado
+* Barra de progreso
+
+Todo debe calcularse automáticamente.
+
+---
+
+## 7. MUY IMPORTANTE
+
+El esquema de comisiones NO puede quedar fijo.
+
+Crear un archivo de configuración, por ejemplo:
+
+commissionConfig.ts
+
+Desde ese archivo el administrador podrá modificar:
+
+* Pisos
+* Mínimos
+* Máximos
+* Comisiones
+* Metas
+
+Sin modificar el resto del código.
+
+Todo el dashboard deberá recalcular automáticamente cuando cambie esa configuración.
+
+---
+
+## 8. Agregar el panel "PRÓXIMOS EN COMISIONAR"
+
+Debe mostrar los asesores más cerca de subir de piso.
+
+Ejemplo:
+
+Laura Gómez
+
+Le falta 1 línea
+
+95%
+
+Juan Pérez
+
+Le faltan 2 líneas
+
+90%
+
+María López
+
+Le faltan 3 líneas
+
+85%
+
+Actualización automática.
+
+---
+
+## 9. Agregar el panel "RANKING DE CRECIMIENTO"
+
+Mostrar crecimiento semanal.
+
+Con porcentajes.
+
+Con flechas verdes.
+
+Como la imagen.
+
+---
+
+## 10. Agregar el panel "RACHA"
+
+Mostrar:
+
+* Días consecutivos
+* Icono de fuego
+* Progreso semanal
+
+Exactamente como la referencia.
+
+---
+
+## 11. Mejorar el formulario.
+
+NO cambiar la lógica.
+
+Solo mejorar:
+
+* Inputs
+* Selects
+* Botones
+* Espaciado
+* Iconografía
+* Validaciones visuales
+
+---
+
+## 12. Mejorar la tabla.
+
+Debe tener:
+
+* Scroll interno
+* Sticky Header
+* Hover
+* Badges
+* Colores por estado
+
+La tabla nunca debe hacer crecer el dashboard.
+
+---
+
+## 13. Agregar el panel inferior.
+
+Exactamente igual a la imagen.
+
+Con:
+
+* Alertas
+* Esquema de comisiones configurable
+* Objetivo
+
+---
+
+# RESPONSIVE
+
+Debe funcionar correctamente en:
+
+1920x1080
+
+1600x900
+
+1440x900
+
+1366x768
+
+1280x720
+
+Sin romper el diseño.
+
+---
+
+# REGLAS OBLIGATORIAS
+
+Antes de modificar cualquier archivo:
+
+1. Analiza completamente el proyecto.
+2. Reutiliza los componentes existentes.
+3. Nunca dupliques componentes.
+4. Nunca elimines código funcional.
+5. Nunca cambies la lógica existente.
+6. Haz cambios incrementales y seguros.
+7. Si una mejora puede romper el proyecto, conserva el comportamiento actual.
+
+---
+
+# RESULTADO ESPERADO
+
+Quiero que el dashboard final sea prácticamente idéntico a la imagen adjunta, conservando toda la funcionalidad existente y sin romper absolutamente nada. La prioridad es alcanzar la máxima fidelidad visual posible con respecto a la referencia, manteniendo el código limpio, reutilizable y preparado para futuras mejoras. Antes de dar la tarea por terminada, verifica que no exista scroll horizontal, que el diseño sea responsive, que todos los componentes originales sigan funcionando y que el proyecto compile sin errores. Si durante el proceso detectas alguna mejora necesaria para igualar la referencia sin afectar la arquitectura, impleméntala automáticamente. No te detengas hasta que el resultado sea lo más parecido posible a la imagen de referencia.

@@ -5,69 +5,76 @@ const KPIS = [
   {
     title: 'Ventas Totales',
     value: '485',
+    subtitle: 'Total ventas',
     icon: ShoppingCart,
-    color: '#3b82f6', // blue
-    bgAccent: 'rgba(59, 130, 246, 0.1)',
+    color: '#3b82f6',
+    glow: 'rgba(59,130,246,0.25)',
+    bgAccent: 'rgba(59, 130, 246, 0.12)',
   },
   {
     title: 'Uso (Ya tiene chip)',
     value: '391',
+    subtitle: '80.6% del total',
     icon: CheckCircle2,
-    color: '#22c55e', // green
-    bgAccent: 'rgba(34, 197, 94, 0.1)',
+    color: '#22c55e',
+    glow: 'rgba(34,197,94,0.25)',
+    bgAccent: 'rgba(34, 197, 94, 0.12)',
   },
   {
     title: 'No Uso',
     value: '94',
+    subtitle: '19.4% del total',
     icon: XCircle,
-    color: '#ef4444', // red
-    bgAccent: 'rgba(239, 68, 68, 0.1)',
+    color: '#ef4444',
+    glow: 'rgba(239,68,68,0.25)',
+    bgAccent: 'rgba(239, 68, 68, 0.12)',
   },
   {
     title: 'Pendientes',
     value: '116',
+    subtitle: 'Por confirmar',
     icon: Clock,
-    color: '#f97316', // orange
-    bgAccent: 'rgba(249, 115, 22, 0.1)',
+    color: '#f97316',
+    glow: 'rgba(249,115,22,0.25)',
+    bgAccent: 'rgba(249, 115, 22, 0.12)',
   },
   {
     title: '% Cumplimiento (USO)',
     value: '80.6%',
+    subtitle: 'Cumplimiento',
     icon: TrendingUp,
-    color: '#06b6d4', // cyan
-    bgAccent: 'rgba(6, 182, 212, 0.1)',
+    color: '#06b6d4',
+    glow: 'rgba(6,182,212,0.25)',
+    bgAccent: 'rgba(6, 182, 212, 0.12)',
   },
   {
     title: 'Meta % USO',
     value: '85%',
+    subtitle: 'Meta mensual',
     icon: Target,
-    color: '#9333ea', // purple
-    bgAccent: 'rgba(147, 51, 234, 0.1)',
+    color: '#9333ea',
+    glow: 'rgba(147,51,234,0.25)',
+    bgAccent: 'rgba(147, 51, 234, 0.12)',
   },
 ];
 
 const container = {
   hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
+  show: { opacity: 1, transition: { staggerChildren: 0.08 } }
 };
 
 const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 320, damping: 26 } }
 };
 
 export function KpiCards() {
   return (
-    <motion.div 
+    <motion.div
       variants={container}
       initial="hidden"
       animate="show"
-      className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4"
+      className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"
     >
       {KPIS.map((kpi, i) => {
         const Icon = kpi.icon;
@@ -75,36 +82,39 @@ export function KpiCards() {
           <motion.div
             key={i}
             variants={item}
-            className="group relative bg-card border border-border rounded-xl p-4 shadow-lg hover:-translate-y-1 hover:shadow-xl transition-all duration-300 overflow-hidden"
+            className="group relative bg-card border border-border/60 rounded-xl p-4 shadow-lg hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-default"
+            style={{ boxShadow: `0 4px 24px -4px ${kpi.glow}` }}
           >
-            {/* Top accent bar */}
-            <div 
-              className="absolute top-0 left-0 right-0 h-1 w-full opacity-80"
+            {/* Top accent border */}
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px] rounded-t-xl"
               style={{ backgroundColor: kpi.color }}
             />
-            
-            {/* Background glow on hover */}
-            <div 
-              className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-              style={{ background: `radial-gradient(circle at top right, ${kpi.bgAccent}, transparent 70%)` }}
+
+            {/* Hover radial glow */}
+            <div
+              className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+              style={{ background: `radial-gradient(ellipse at top right, ${kpi.bgAccent}, transparent 70%)` }}
             />
 
-            <div className="relative flex flex-col gap-2">
-              <div className="flex justify-between items-start">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 pr-2">
+            <div className="relative flex flex-col gap-2 pt-1">
+              <div className="flex items-start justify-between gap-1">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight line-clamp-2 pr-1">
                   {kpi.title}
                 </p>
-                <div 
-                  className="p-1.5 rounded-lg shrink-0" 
+                <div
+                  className="p-2 rounded-lg shrink-0 shadow-sm"
                   style={{ backgroundColor: kpi.bgAccent, color: kpi.color }}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-5 h-5" />
                 </div>
               </div>
-              <div className="mt-1">
-                <span className="text-3xl font-bold tracking-tight text-white drop-shadow-sm">
+
+              <div className="flex flex-col gap-0.5 mt-1">
+                <span className="text-2xl font-black tracking-tight text-white drop-shadow">
                   {kpi.value}
                 </span>
+                <span className="text-[10px] text-muted-foreground font-medium">{kpi.subtitle}</span>
               </div>
             </div>
           </motion.div>

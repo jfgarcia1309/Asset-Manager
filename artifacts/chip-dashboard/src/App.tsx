@@ -7,24 +7,27 @@ import { Header } from '@/components/Header';
 import { KpiCards } from '@/components/KpiCards';
 import { ChartRow } from '@/components/ChartRow';
 import { AnalyticsRow } from '@/components/AnalyticsRow';
+import { MotivationRow } from '@/components/MotivationRow';
 import { BottomRow } from '@/components/BottomRow';
+import { AlertsRow } from '@/components/AlertsRow';
 import { useEffect } from 'react';
 
 const queryClient = new QueryClient();
 
 function Dashboard() {
-  // Force dark mode
   useEffect(() => {
     document.documentElement.classList.add('dark');
   }, []);
 
   return (
-    <div className="min-h-[100dvh] w-full bg-background text-foreground p-4 md:p-6 lg:p-8 flex flex-col gap-6 font-sans">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-background text-foreground px-4 py-4 lg:px-6 lg:py-5 flex flex-col gap-3 font-sans">
       <Header />
       <KpiCards />
       <ChartRow />
       <AnalyticsRow />
+      <MotivationRow />
       <BottomRow />
+      <AlertsRow />
     </div>
   );
 }
