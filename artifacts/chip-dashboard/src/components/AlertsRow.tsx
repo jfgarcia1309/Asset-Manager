@@ -60,7 +60,7 @@ export function AlertsRow({ registros }: AlertsRowProps) {
     .slice(0, 4);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr_1fr] gap-3">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-3">
 
       {/* ALERTAS DEL SISTEMA */}
       <div className="bg-card border border-border/60 rounded-xl p-4 shadow-lg flex flex-col gap-3">
@@ -159,9 +159,6 @@ export function AlertsRow({ registros }: AlertsRowProps) {
           </table>
         </div>
       </div>
-
-      {/* OBJETIVO — panel vacío */}
-      <div className="bg-card border border-border/60 rounded-xl shadow-lg" />
 
     </div>
   );
