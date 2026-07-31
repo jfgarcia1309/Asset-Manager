@@ -1,0 +1,180 @@
+🚨 IMPORTANTE
+
+NO crear un proyecto nuevo.
+
+NO cambiar tecnologías.
+
+NO cambiar el diseño.
+
+NO romper componentes existentes.
+
+NO cambiar colores.
+
+NO cambiar el layout.
+
+NO modificar la arquitectura.
+
+Trabaja únicamente sobre el proyecto actual.
+
+==============================
+
+OBJETIVO
+
+Convertir el dashboard en un Sistema Gerencial de Seguimiento.
+
+==============================
+
+1. Cambiar el título principal por:
+
+DASHBOARD USO MOVISTAR MÉXICO
+
+==============================
+
+2. Eliminar COMPLETAMENTE estos paneles:
+
+• Mi Progreso
+• Racha Actual
+• Próximos en Comisionar
+• Objetivo
+
+Eliminar completamente los componentes.
+
+NO dejar tarjetas vacías.
+
+Redistribuir automáticamente el espacio.
+
+==============================
+
+3. Crear un nuevo panel:
+
+📋 CLIENTES POR GESTIONAR HOY
+
+Debe mostrar:
+
+• Clientes cuya FVC es hoy
+
+• Clientes vencidos
+
+• Clientes pendientes
+
+• Clientes finalizados
+
+IMPORTANTE
+
+Si el filtro superior está en:
+
+TODOS
+
+Mostrar información general.
+
+Si se selecciona un asesor:
+
+Mostrar únicamente información de ese asesor.
+
+==============================
+
+4. Registro Diario
+
+El asesor SOLO podrá ingresar:
+
+• Asesor
+
+• DN
+
+• Cliente
+
+• Fecha
+
+• FVC
+
+• Tipo Entrega
+
+Eliminar la selección manual del Estado.
+
+El sistema asignará automáticamente:
+
+Estado = PENDIENTE
+
+==============================
+
+5. Actualización del Estado
+
+El estado SOLO podrá actualizarse el día exacto de la FVC.
+
+Ese día aparecerá automáticamente dentro del panel:
+
+CLIENTES POR GESTIONAR HOY.
+
+Los estados permitidos serán:
+
+• NO CONTACTO
+
+• PASA A RECLAMAR EL CHIP
+
+• NO VA A RECLAMAR EL CHIP
+
+• YA LE LLEGÓ EL CHIP A DOMICILIO
+
+• NO LE LLEGÓ EL CHIP
+
+• EN ESPERA DEL CHIP
+
+• YA TIENE EL CHIP
+
+• NO LE ENTREGAN EL CHIP
+
+==============================
+
+6. Si pasó la FVC
+
+Bloquear automáticamente la actualización.
+
+Mostrar un cuadro solicitando únicamente una contraseña.
+
+NO implementar usuarios.
+
+NO implementar login.
+
+Si la contraseña es correcta:
+
+Permitir actualizar el estado.
+
+Registrar automáticamente:
+
+Fecha
+
+Hora
+
+==============================
+
+7. El filtro superior YA EXISTE.
+
+NO crear filtros nuevos.
+
+Simplemente hacerlo funcional.
+
+Cuando cambie:
+
+Fecha
+
+o
+
+Asesor
+
+Debe actualizar automáticamente:
+
+KPIs
+
+Gráficos
+
+Tabla
+
+Ranking
+
+Clientes por Gestionar Hoy
+
+==============================
+
+Al terminar DETENERSE.
+
+NO realizar ninguna otra modificación.
