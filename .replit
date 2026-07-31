@@ -9,6 +9,28 @@ args = ["pnpm", "store", "prune"]
 env = { "CI" = "true" }
 
 [workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Dashboard Frontend"
+
+[[workflows.workflow]]
+name = "Dashboard Frontend"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "PORT=23666 BASE_PATH=/ pnpm --filter @workspace/chip-dashboard run dev"
+waitForPort = 23666
 
 [agent]
 stack = "PNPM_WORKSPACE"
