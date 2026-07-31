@@ -14,6 +14,7 @@ import { ExportModal } from '@/components/ExportModal';
 import { useEffect, useState, useMemo } from 'react';
 import { MOCK_REGISTROS, MOCK_ADVISORS, fmtISO, type Registro } from '@/data/mockData';
 
+
 const queryClient = new QueryClient();
 
 function Dashboard() {
@@ -21,6 +22,7 @@ function Dashboard() {
   const [advisorId, setAdvisorId] = useState('all');
   const [dateFrom, setDateFrom] = useState('2026-02-01');
   const [dateTo, setDateTo] = useState('2026-12-31');
+  const [showExportModal, setShowExportModal] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.add('dark');
@@ -46,6 +48,7 @@ function Dashboard() {
         onAdvisorChange={setAdvisorId}
         onDateFromChange={setDateFrom}
         onDateToChange={setDateTo}
+        onExportClick={() => setShowExportModal(true)}
       />
       <KpiCards registros={filteredRegistros} />
       <ChartRow registros={filteredRegistros} advisorId={advisorId} />
@@ -53,6 +56,16 @@ function Dashboard() {
       <ClientesHoyRow registros={filteredRegistros} setRegistros={setRegistros} advisorId={advisorId} />
       <BottomRow registros={filteredRegistros} setRegistros={setRegistros} />
       <AlertsRow registros={filteredRegistros} />
+
+      {showExportModal && (
+        <ExportModal
+          registros={filteredRegistros}
+          advisorId={advisorId}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          onClose={() => setShowExportModal(false)}
+        />
+      )}
     </div>
   );
 }

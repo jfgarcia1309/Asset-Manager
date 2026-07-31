@@ -23,17 +23,9 @@ export function Header({
   return (
     <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/50">
       <div className="flex flex-col gap-1">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            DASHBOARD USO MOVISTAR MÉXICO
-          </h1>
-          <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-            Día tras día
-          </span>
-        </div>
-        <p className="text-xs text-muted-foreground/80 font-mono">
-          Inicio de operación: 01/02/2026
-        </p>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+          DASHBOARD USO MOVISTAR MÉXICO
+        </h1>
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">

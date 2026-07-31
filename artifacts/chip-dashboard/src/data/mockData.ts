@@ -53,8 +53,13 @@ export const ESTADO_STYLES: Record<string, { bg: string; border: string; text: s
   'NO LE ENTREGAN EL CHIP':            { bg: 'rgba(220,38,38,0.12)',   border: 'rgba(220,38,38,0.35)',   text: '#dc2626' },
 };
 
-// Password required to edit past-due records (FVC already passed)
-export const ADMIN_PASSWORD = 'admin2026';
+// Passwords are loaded from config.json (updated by `node actualizar.js` via CONFIGURACION sheet in DATOS.xlsx)
+import _config from './config.json';
+const _cfg = _config as { passwordSupervisor: string; passwordExportacion: string };
+/** Password to edit past-due records (FVC already passed) */
+export const ADMIN_PASSWORD  = _cfg.passwordSupervisor;
+/** Password to export the gerencial report */
+export const EXPORT_PASSWORD = _cfg.passwordExportacion;
 
 // Available estados for manual update (not PENDIENTE — that's system-assigned)
 export const ESTADOS_ACTUALIZABLES = [

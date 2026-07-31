@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Lock, FileSpreadsheet, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { ADMIN_PASSWORD, type Registro } from '@/data/mockData';
+import { EXPORT_PASSWORD, type Registro } from '@/data/mockData';
 import { exportInformeGerencial } from '@/utils/exportInforme';
 
 interface ExportModalProps {
@@ -40,7 +40,7 @@ export function ExportModal({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (password !== ADMIN_PASSWORD) {
+    if (password !== EXPORT_PASSWORD) {
       setError('Contraseña incorrecta. Intente de nuevo.');
       setPassword('');
       inputRef.current?.focus();

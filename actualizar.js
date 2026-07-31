@@ -31,6 +31,7 @@ const path = require('path');
 const EXCEL_PATH      = path.join(__dirname, 'datos', 'DATOS.xlsx');
 const REGISTROS_PATH  = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'registros.json');
 const COMISIONES_PATH = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'comisiones.json');
+const CONFIG_PATH     = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'config.json');
 
 // ─── Estados válidos del sistema ──────────────────────────────────────────────
 const ESTADOS_VALIDOS = new Set([
@@ -219,6 +220,44 @@ function procesarCOMISIONES(workbook) {
   console.log(`\n🚀  comisiones.json actualizado (${comisiones.length} pisos).`);
 }
 
+// ─── Procesar hoja CONFIGURACION ─────────────────────────────────────────────
+function procesarCONFIGURACION(workbook) {
+  const sheetName = workbook.SheetNames.find(n => n.trim().toUpperCase() === 'CONFIGURACION');
+  if (!sheetName) {
+    console.warn('\n⚠️   No se encontró la hoja "CONFIGURACION". Se conservan las contraseñas actuales.');
+    return;
+  }
+
+  const sheet = workbook.Sheets[sheetName];
+  const filas = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+  console.log(`\n🔑  Hoja CONFIGURACION — Filas encontradas: ${filas.length}`);
+
+  // Read existing config or start fresh
+  let config = { passwordSupervisor: 'Colombia2040*', passwordExportacion: 'Colombia2040*' };
+  if (fs.existsSync(CONFIG_PATH)) {
+    try { config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8')); } catch (_) {}
+  }
+
+  for (const fila of filas) {
+    const param = String(fila['Parametro'] ?? '').trim();
+    const valor = String(fila['Valor']     ?? '').trim();
+    if (!param || !valor) continue;
+
+    if (param === 'PasswordSupervisor') {
+      config.passwordSupervisor = valor;
+      console.log(`  ✅  PasswordSupervisor actualizado`);
+    } else if (param === 'PasswordExportacion') {
+      config.passwordExportacion = valor;
+      console.log(`  ✅  PasswordExportacion actualizado`);
+    } else {
+      console.log(`  ⏭️  Parámetro desconocido ignorado: "${param}"`);
+    }
+  }
+
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2), 'utf-8');
+  console.log(`\n🚀  config.json actualizado.`);
+}
+
 // ─── Lógica principal ─────────────────────────────────────────────────────────
 function main() {
   console.log('='.repeat(60));
@@ -237,6 +276,7 @@ function main() {
 
   procesarUSO(workbook);
   procesarCOMISIONES(workbook);
+  procesarCONFIGURACION(workbook);
 
   console.log('\n' + '='.repeat(60));
   console.log('  El dashboard se recargará automáticamente.');
