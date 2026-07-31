@@ -10,6 +10,7 @@ import { AnalyticsRow } from '@/components/AnalyticsRow';
 import { BottomRow } from '@/components/BottomRow';
 import { AlertsRow } from '@/components/AlertsRow';
 import { ClientesHoyRow } from '@/components/ClientesHoyRow';
+import { ExportModal } from '@/components/ExportModal';
 import { useEffect, useState, useMemo } from 'react';
 import { MOCK_REGISTROS, MOCK_ADVISORS, fmtISO, type Registro } from '@/data/mockData';
 

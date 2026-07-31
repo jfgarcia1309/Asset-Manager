@@ -1,5 +1,5 @@
 import { MOCK_ADVISORS } from '@/data/mockData';
-import { Calendar, ChevronDown } from 'lucide-react';
+import { Calendar, ChevronDown, FileSpreadsheet } from 'lucide-react';
 
 interface HeaderProps {
   advisorId: string;
@@ -8,6 +8,7 @@ interface HeaderProps {
   onAdvisorChange: (id: string) => void;
   onDateFromChange: (date: string) => void;
   onDateToChange: (date: string) => void;
+  onExportClick: () => void;
 }
 
 export function Header({
@@ -17,6 +18,7 @@ export function Header({
   onAdvisorChange,
   onDateFromChange,
   onDateToChange,
+  onExportClick,
 }: HeaderProps) {
   return (
     <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/50">
@@ -67,6 +69,19 @@ export function Header({
           </select>
           <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none group-hover:text-foreground transition-colors" />
         </div>
+
+        {/* Export Button */}
+        <button
+          onClick={onExportClick}
+          className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-bold text-white shadow-sm transition-all hover:brightness-110 active:scale-95"
+          style={{
+            background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+            border: '1px solid rgba(34,197,94,0.4)',
+          }}
+        >
+          <FileSpreadsheet className="w-4 h-4" />
+          EXPORTAR INFORME
+        </button>
       </div>
     </header>
   );
