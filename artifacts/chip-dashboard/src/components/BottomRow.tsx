@@ -1,24 +1,11 @@
 import { useState } from 'react';
-import { MOCK_ADVISORS, MOCK_STATES, MOCK_REGISTROS } from '@/data/mockData';
+import { MOCK_ADVISORS, MOCK_REGISTROS, ESTADO_STYLES, type Registro } from '@/data/mockData';
 import { Calendar, Save, User, Hash, Truck } from 'lucide-react';
-
-type Registro = typeof MOCK_REGISTROS[number];
 
 interface BottomRowProps {
   registros: Registro[];
   setRegistros: React.Dispatch<React.SetStateAction<Registro[]>>;
 }
-
-const ESTADO_STYLES: Record<string, { bg: string; border: string; text: string }> = {
-  'YA TIENE EL CHIP':                  { bg: 'rgba(34,197,94,0.12)',   border: 'rgba(34,197,94,0.35)',   text: '#22c55e' },
-  'EN ESPERA DEL CHIP':                { bg: 'rgba(234,179,8,0.12)',   border: 'rgba(234,179,8,0.35)',   text: '#eab308' },
-  'YA LE LLEGÓ EL CHIP A DOMICILIO':   { bg: 'rgba(6,182,212,0.12)',   border: 'rgba(6,182,212,0.35)',   text: '#06b6d4' },
-  'PASA A RECLAMAR EL CHIP':           { bg: 'rgba(59,130,246,0.12)',  border: 'rgba(59,130,246,0.35)',  text: '#3b82f6' },
-  'NO LE LLEGÓ EL CHIP':               { bg: 'rgba(249,115,22,0.12)',  border: 'rgba(249,115,22,0.35)',  text: '#f97316' },
-  'NO CONTACTO':                       { bg: 'rgba(100,116,139,0.12)', border: 'rgba(100,116,139,0.35)', text: '#64748b' },
-  'NO VA A RECLAMAR EL CHIP':          { bg: 'rgba(239,68,68,0.12)',   border: 'rgba(239,68,68,0.35)',   text: '#ef4444' },
-  'NO LE ENTREGAN EL CHIP':            { bg: 'rgba(220,38,38,0.12)',   border: 'rgba(220,38,38,0.35)',   text: '#dc2626' },
-};
 
 const inputClass =
   'w-full bg-background border border-border/60 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/30 placeholder:text-muted-foreground/40 transition-colors';
@@ -28,12 +15,14 @@ const iconInputClass =
 
 export function BottomRow({ registros, setRegistros }: BottomRowProps) {
   const [formAsesor, setFormAsesor] = useState(MOCK_ADVISORS[0].name);
-  const [fecha, setFecha]           = useState('2026-05-02');
-  const [dn, setDn]                 = useState('');
-  const [cliente, setCliente]       = useState('');
-  const [fvc, setFvc]               = useState('');
-  const [entrega, setEntrega]       = useState('CAC');
-  const [estado, setEstado]         = useState(MOCK_STATES[0].label);
+  const [fecha, setFecha]           = useState(() => {
+    const n = new Date();
+    return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  });
+  const [dn, setDn]         = useState('');
+  const [cliente, setCliente] = useState('');
+  const [fvc, setFvc]         = useState('');
+  const [entrega, setEntrega] = useState('CAC');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +42,7 @@ export function BottomRow({ registros, setRegistros }: BottomRowProps) {
         cliente,
         fvc: fmt(fvc),
         entrega,
-        estado,
+        estado: 'PENDIENTE', // always assigned by system
       },
       ...prev,
     ]);
@@ -122,11 +111,10 @@ export function BottomRow({ registros, setRegistros }: BottomRowProps) {
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Estado</label>
-            <select value={estado} onChange={e => setEstado(e.target.value)} className={inputClass}>
-              {MOCK_STATES.map(s => <option key={s.label} value={s.label}>{s.label}</option>)}
-            </select>
+          {/* Estado is auto-assigned — informational badge */}
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-500/10 border border-slate-500/20">
+            <span className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Estado:</span>
+            <span className="text-[10px] font-black text-slate-300 tracking-wider">PENDIENTE (asignado automáticamente)</span>
           </div>
 
           <div className="mt-auto pt-2">
@@ -145,7 +133,7 @@ export function BottomRow({ registros, setRegistros }: BottomRowProps) {
       <div className="bg-card border border-border/60 rounded-xl shadow-lg flex flex-col overflow-hidden">
         <div className="px-4 py-3 border-b border-border/40 shrink-0">
           <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-            Ejemplo de Registro
+            Registro Diario
           </h2>
         </div>
 

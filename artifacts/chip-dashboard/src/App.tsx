@@ -7,32 +7,51 @@ import { Header } from '@/components/Header';
 import { KpiCards } from '@/components/KpiCards';
 import { ChartRow } from '@/components/ChartRow';
 import { AnalyticsRow } from '@/components/AnalyticsRow';
-import { MotivationRow } from '@/components/MotivationRow';
 import { BottomRow } from '@/components/BottomRow';
 import { AlertsRow } from '@/components/AlertsRow';
-import { useEffect, useState } from 'react';
-import { MOCK_REGISTROS } from '@/data/mockData';
+import { ClientesHoyRow } from '@/components/ClientesHoyRow';
+import { useEffect, useState, useMemo } from 'react';
+import { MOCK_REGISTROS, MOCK_ADVISORS, fmtISO, type Registro } from '@/data/mockData';
 
 const queryClient = new QueryClient();
 
-type Registro = typeof MOCK_REGISTROS[number];
-
 function Dashboard() {
   const [registros, setRegistros] = useState<Registro[]>(MOCK_REGISTROS);
+  const [advisorId, setAdvisorId] = useState('all');
+  const [dateFrom, setDateFrom] = useState('2026-02-01');
+  const [dateTo, setDateTo] = useState('2026-12-31');
 
   useEffect(() => {
     document.documentElement.classList.add('dark');
   }, []);
 
+  const filteredRegistros = useMemo(() => {
+    return registros.filter(r => {
+      if (advisorId !== 'all') {
+        const adv = MOCK_ADVISORS.find(a => a.id === advisorId);
+        if (!adv || r.asesor !== adv.name) return false;
+      }
+      const fechaISO = fmtISO(r.fecha);
+      return fechaISO >= dateFrom && fechaISO <= dateTo;
+    });
+  }, [registros, advisorId, dateFrom, dateTo]);
+
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-background text-foreground px-4 py-4 lg:px-6 lg:py-5 flex flex-col gap-3 font-sans">
-      <Header />
-      <KpiCards />
-      <ChartRow />
-      <AnalyticsRow />
-      <MotivationRow />
-      <BottomRow registros={registros} setRegistros={setRegistros} />
-      <AlertsRow registros={registros} />
+      <Header
+        advisorId={advisorId}
+        dateFrom={dateFrom}
+        dateTo={dateTo}
+        onAdvisorChange={setAdvisorId}
+        onDateFromChange={setDateFrom}
+        onDateToChange={setDateTo}
+      />
+      <KpiCards registros={filteredRegistros} />
+      <ChartRow registros={filteredRegistros} advisorId={advisorId} />
+      <AnalyticsRow registros={filteredRegistros} advisorId={advisorId} />
+      <ClientesHoyRow registros={filteredRegistros} setRegistros={setRegistros} advisorId={advisorId} />
+      <BottomRow registros={filteredRegistros} setRegistros={setRegistros} />
+      <AlertsRow registros={filteredRegistros} />
     </div>
   );
 }

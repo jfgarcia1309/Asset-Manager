@@ -1,27 +1,15 @@
 import { AlertTriangle } from 'lucide-react';
-import { MOCK_REGISTROS } from '@/data/mockData';
+import { FINAL_STATES, fmtISO, todayISO, type Registro } from '@/data/mockData';
 import { COMMISSION_FLOORS, formatCOP } from '@/data/commissionConfig';
-
-type Registro = typeof MOCK_REGISTROS[number];
 
 interface AlertsRowProps {
   registros: Registro[];
 }
 
-// States that are considered "resolved" — no alert needed
-const RESOLVED_STATES = new Set([
-  'YA TIENE EL CHIP',
-  'YA LE LLEGÓ EL CHIP A DOMICILIO',
-]);
-
-function parseDMY(date: string): Date {
-  const [d, m, y] = date.split('/').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function daysSince(date: Date): number {
-  const now = new Date();
-  return Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+function daysSinceISO(fvcISO: string): number {
+  const today = new Date(todayISO());
+  const fvc   = new Date(fvcISO);
+  return Math.floor((today.getTime() - fvc.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 function urgencyMessage(days: number): string {
@@ -43,20 +31,21 @@ const ALERT_STYLES = {
 };
 
 export function AlertsRow({ registros }: AlertsRowProps) {
-  // Build alerts from real records: overdue FVC + unresolved state
+  const today = todayISO();
+
   const alerts = registros
     .filter(r => {
-      if (RESOLVED_STATES.has(r.estado)) return false;
-      const fvcDate = parseDMY(r.fvc);
-      return daysSince(fvcDate) > 0;
+      if (FINAL_STATES.has(r.estado)) return false;
+      const fvcISO = fmtISO(r.fvc);
+      return fvcISO < today; // FVC has passed
     })
     .map(r => ({
       id: r.id,
       asesor: r.asesor,
       cliente: r.cliente,
-      days: daysSince(parseDMY(r.fvc)),
+      days: daysSinceISO(fmtISO(r.fvc)),
     }))
-    .sort((a, b) => b.days - a.days) // most overdue first
+    .sort((a, b) => b.days - a.days)
     .slice(0, 4);
 
   return (
@@ -106,7 +95,7 @@ export function AlertsRow({ registros }: AlertsRowProps) {
         )}
       </div>
 
-      {/* ESQUEMA DE COMISIONES CONFIGURABLE */}
+      {/* ESQUEMA DE COMISIONES */}
       <div className="bg-card border border-border/60 rounded-xl p-4 shadow-lg flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">

@@ -10,7 +10,7 @@ import {
 } from 'chart.js';
 import type { ChartOptions } from 'chart.js';
 import { Doughnut, Bar } from 'react-chartjs-2';
-import { MOCK_ADVISORS } from '@/data/mockData';
+import { MOCK_ADVISORS, USO_STATES, type Registro } from '@/data/mockData';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement);
 ChartJS.defaults.color = '#94a3b8';
@@ -27,11 +27,22 @@ const tooltipDefaults = {
   displayColors: true,
 };
 
-export function ChartRow() {
+interface ChartRowProps {
+  registros: Registro[];
+  advisorId: string;
+}
+
+export function ChartRow({ registros, advisorId }: ChartRowProps) {
+  const ventas = registros.length;
+  const uso    = registros.filter(r => USO_STATES.has(r.estado)).length;
+  const noUso  = ventas - uso;
+  const usoPct = ventas > 0 ? +((uso / ventas) * 100).toFixed(1) : 0;
+  const noUsoPct = ventas > 0 ? +(100 - usoPct).toFixed(1) : 0;
+
   const doughnutData = {
-    labels: ['Uso (80.6%)', 'No Uso (19.4%)'],
+    labels: [`Uso (${usoPct}%)`, `No Uso (${noUsoPct}%)`],
     datasets: [{
-      data: [80.6, 19.4],
+      data: [usoPct, noUsoPct],
       backgroundColor: ['#22c55e', '#ef4444'],
       borderWidth: 0,
       hoverOffset: 6,
@@ -61,7 +72,7 @@ export function ChartRow() {
   const verticalBarData = {
     labels: ['Ventas', 'Uso', 'No Uso'],
     datasets: [{
-      data: [485, 391, 94],
+      data: [ventas, uso, noUso],
       backgroundColor: ['#3b82f6', '#22c55e', '#ef4444'],
       borderRadius: 8,
       borderSkipped: false,
@@ -78,7 +89,7 @@ export function ChartRow() {
       tooltip: {
         ...tooltipDefaults,
         callbacks: {
-          label: (ctx) => ` ${ctx.parsed.y.toLocaleString('es-CO')} registros`
+          label: (ctx) => ` ${ctx.parsed.y.toLocaleString('es-MX')} registros`
         }
       }
     },
@@ -97,18 +108,25 @@ export function ChartRow() {
     }
   };
 
-  const getBarColor = (uso: number) => {
-    if (uso >= 80) return '#22c55e';
-    if (uso >= 60) return '#eab308';
-    if (uso >= 40) return '#f97316';
+  const getBarColor = (pct: number) => {
+    if (pct >= 80) return '#22c55e';
+    if (pct >= 60) return '#eab308';
+    if (pct >= 40) return '#f97316';
     return '#ef4444';
   };
 
+  const advisorsToShow = MOCK_ADVISORS.filter(a => advisorId === 'all' || a.id === advisorId);
+  const horizData = advisorsToShow.map(a => {
+    const advRegs = registros.filter(r => r.asesor === a.name);
+    if (advRegs.length === 0) return 0;
+    return +((advRegs.filter(r => USO_STATES.has(r.estado)).length / advRegs.length) * 100).toFixed(1);
+  });
+
   const horizBarData = {
-    labels: MOCK_ADVISORS.map(a => a.name),
+    labels: advisorsToShow.map(a => a.name),
     datasets: [{
-      data: MOCK_ADVISORS.map(a => a.uso),
-      backgroundColor: MOCK_ADVISORS.map(a => getBarColor(a.uso)),
+      data: horizData,
+      backgroundColor: horizData.map(v => getBarColor(v)),
       borderRadius: 4,
       barThickness: 14,
     }]
@@ -152,7 +170,7 @@ export function ChartRow() {
         <div className="relative flex-1 min-h-[220px]">
           <Doughnut data={doughnutData} options={doughnutOptions} />
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-10">
-            <span className="text-3xl font-black text-white">80.6%</span>
+            <span className="text-3xl font-black text-white">{usoPct}%</span>
             <span className="text-[10px] font-bold text-muted-foreground tracking-wider uppercase">USO TOTAL</span>
           </div>
         </div>
@@ -168,10 +186,10 @@ export function ChartRow() {
         </div>
       </div>
 
-      {/* % Uso Asesor Por Asesor */}
+      {/* % Uso por Asesor */}
       <div className="bg-card border border-border/60 rounded-xl p-4 shadow-lg flex flex-col">
         <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase mb-3">
-          % Uso Asesor por Asesor
+          % Uso por Asesor
         </h2>
         <div className="flex-1 min-h-[220px]">
           <Bar data={horizBarData} options={horizBarOptions} />
