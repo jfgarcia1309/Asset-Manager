@@ -4,10 +4,11 @@
  * Uso:
  *   node actualizar.js
  *
- * Lee automáticamente:  datos/DATOS.xlsx
- * Actualiza:            artifacts/chip-dashboard/src/data/registros.json
+ * Lee automáticamente:
+ *   datos/DATOS.xlsx  →  hoja "USO"        → registros.json
+ *                     →  hoja "COMISIONES" → comisiones.json
  *
- * Columnas requeridas en DATOS.xlsx:
+ * Columnas requeridas en la hoja USO:
  *   Asesor | DN | Nombre Cliente | USO
  *
  * Valores aceptados en la columna USO:
@@ -15,20 +16,21 @@
  *   - "SI" / "SÍ"  →  se mapea a "YA TIENE EL CHIP"
  *   - "NO"         →  se mapea a "NO VA A RECLAMAR EL CHIP"
  *   - Vacío / en blanco → se ignora (no actualiza ese registro)
+ *
+ * Columnas requeridas en la hoja COMISIONES:
+ *   Piso | Líneas Mínimas | Líneas Máximas | Comisión
  */
 
 'use strict';
 
-const XLSX  = require('xlsx');
-const fs    = require('fs');
-const path  = require('path');
+const XLSX = require('xlsx');
+const fs   = require('fs');
+const path = require('path');
 
 // ─── Rutas ────────────────────────────────────────────────────────────────────
-const EXCEL_PATH     = path.join(__dirname, 'datos', 'DATOS.xlsx');
-const REGISTROS_PATH = path.join(
-  __dirname,
-  'artifacts', 'chip-dashboard', 'src', 'data', 'registros.json'
-);
+const EXCEL_PATH      = path.join(__dirname, 'datos', 'DATOS.xlsx');
+const REGISTROS_PATH  = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'registros.json');
+const COMISIONES_PATH = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'comisiones.json');
 
 // ─── Estados válidos del sistema ──────────────────────────────────────────────
 const ESTADOS_VALIDOS = new Set([
@@ -44,29 +46,177 @@ const ESTADOS_VALIDOS = new Set([
 ]);
 
 // ─── Normalización del valor USO ──────────────────────────────────────────────
-/**
- * Convierte el valor crudo de la columna USO al estado interno del sistema.
- * Retorna null si el valor está vacío o no es reconocible.
- */
 function normalizarUSO(valor) {
   if (valor === null || valor === undefined) return null;
-
   const v = String(valor).trim().toUpperCase();
-
   if (!v) return null;
-
-  // Coincidencia directa con un estado conocido
   if (ESTADOS_VALIDOS.has(v)) return v;
+  if (v === 'SI' || v === 'SÍ' || v === 'YES' || v === '1') return 'YA TIENE EL CHIP';
+  if (v === 'NO' || v === '0') return 'NO VA A RECLAMAR EL CHIP';
+  return null;
+}
 
-  // Atajos comunes
-  if (v === 'SI' || v === 'SÍ' || v === 'YES' || v === '1') {
-    return 'YA TIENE EL CHIP';
-  }
-  if (v === 'NO' || v === '0') {
-    return 'NO VA A RECLAMAR EL CHIP';
+// ─── Procesar hoja USO ────────────────────────────────────────────────────────
+function procesarUSO(workbook) {
+  const sheetName = workbook.SheetNames.find(n => n.trim().toUpperCase() === 'USO');
+  if (!sheetName) {
+    console.warn('⚠️   No se encontró la hoja "USO" en el Excel. Se omite actualización de registros.');
+    return;
   }
 
-  return null; // valor no reconocido
+  const sheet = workbook.Sheets[sheetName];
+  const filas = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+  console.log(`\n📋  Hoja USO — Filas encontradas: ${filas.length}`);
+
+  if (!filas.length) {
+    console.warn('    La hoja USO está vacía.');
+    return;
+  }
+
+  const columnas = Object.keys(filas[0]);
+  for (const col of ['DN', 'USO']) {
+    if (!columnas.includes(col)) {
+      console.error(`\n❌  Columna obligatoria no encontrada en hoja USO: "${col}"`);
+      console.error(`    Columnas detectadas: ${columnas.join(', ')}`);
+      return;
+    }
+  }
+
+  const registros = JSON.parse(fs.readFileSync(REGISTROS_PATH, 'utf-8'));
+  console.log(`    Registros en el dashboard: ${registros.length}`);
+
+  const indicePorDN = {};
+  registros.forEach((reg, idx) => {
+    const dn = String(reg.dn).trim();
+    if (!indicePorDN[dn]) indicePorDN[dn] = [];
+    indicePorDN[dn].push(idx);
+  });
+
+  console.log('\n🔄  Procesando filas USO...\n');
+  let actualizados = 0, sinCambio = 0, noEncontrados = 0, invalidos = 0;
+  const ahora = new Date().toISOString();
+
+  filas.forEach((fila, i) => {
+    const dn          = String(fila['DN']).trim();
+    const usoRaw      = fila['USO'];
+    const nuevoEstado = normalizarUSO(usoRaw);
+    const prefijo     = `  Fila ${String(i + 2).padStart(3)}: DN=${dn.padEnd(12)} USO="${usoRaw}"`;
+
+    if (!nuevoEstado) {
+      if (String(usoRaw).trim() === '') {
+        console.log(`${prefijo}  →  ⏭️  (vacío, se omite)`);
+      } else {
+        console.log(`${prefijo}  →  ⚠️  Valor no reconocido, se omite`);
+        invalidos++;
+      }
+      return;
+    }
+
+    const indices = indicePorDN[dn];
+    if (!indices || !indices.length) {
+      console.log(`${prefijo}  →  ❓  DN no encontrado`);
+      noEncontrados++;
+      return;
+    }
+
+    indices.forEach(idx => {
+      const reg = registros[idx];
+      if (reg.estado === nuevoEstado) {
+        console.log(`${prefijo}  →  ✅  Sin cambio ("${nuevoEstado}")`);
+        sinCambio++;
+      } else {
+        const anterior = reg.estado;
+        registros[idx] = { ...reg, estado: nuevoEstado, updatedAt: ahora };
+        console.log(`${prefijo}  →  🔄  "${anterior}" → "${nuevoEstado}"`);
+        actualizados++;
+      }
+    });
+  });
+
+  fs.writeFileSync(REGISTROS_PATH, JSON.stringify(registros, null, 2), 'utf-8');
+
+  console.log('\n' + '─'.repeat(56));
+  console.log('  RESUMEN USO');
+  console.log('─'.repeat(56));
+  console.log(`  ✅  Actualizados  : ${actualizados}`);
+  console.log(`  ⏭️   Sin cambio    : ${sinCambio}`);
+  console.log(`  ❓  No encontrados: ${noEncontrados}`);
+  console.log(`  ⚠️   Inválidos     : ${invalidos}`);
+  if (actualizados > 0) {
+    console.log(`\n🚀  registros.json actualizado.`);
+  }
+}
+
+// ─── Procesar hoja COMISIONES ─────────────────────────────────────────────────
+function procesarCOMISIONES(workbook) {
+  const sheetName = workbook.SheetNames.find(n => n.trim().toUpperCase() === 'COMISIONES');
+  if (!sheetName) {
+    console.warn('\n⚠️   No se encontró la hoja "COMISIONES" en el Excel. Se omite actualización de comisiones.');
+    return;
+  }
+
+  const sheet = workbook.Sheets[sheetName];
+  const filas = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+  console.log(`\n💰  Hoja COMISIONES — Filas encontradas: ${filas.length}`);
+
+  if (!filas.length) {
+    console.warn('    La hoja COMISIONES está vacía.');
+    return;
+  }
+
+  const columnas = Object.keys(filas[0]);
+  const required = ['Piso', 'Líneas Mínimas', 'Líneas Máximas', 'Comisión'];
+  for (const col of required) {
+    if (!columnas.includes(col)) {
+      console.error(`\n❌  Columna obligatoria no encontrada en hoja COMISIONES: "${col}"`);
+      console.error(`    Columnas detectadas: ${columnas.join(', ')}`);
+      return;
+    }
+  }
+
+  const comisiones = [];
+  filas.forEach((fila, i) => {
+    // Piso: accept "PISO 1", "Piso 1", or plain "1"
+    const pisoRaw = String(fila['Piso']).trim();
+    const pisoNum = parseInt(pisoRaw.replace(/[^0-9]/g, ''), 10);
+    if (isNaN(pisoNum)) {
+      console.warn(`  Fila ${i + 2}: valor de Piso inválido ("${pisoRaw}"), se omite.`);
+      return;
+    }
+
+    // Líneas Mínimas / Máximas — numeric
+    const minVal = parseInt(String(fila['Líneas Mínimas']).replace(/[^0-9]/g, ''), 10);
+    let   maxVal = parseInt(String(fila['Líneas Máximas']).replace(/[^0-9]/g, ''), 10);
+    if (isNaN(minVal)) {
+      console.warn(`  Fila ${i + 2}: Líneas Mínimas inválidas, se omite.`);
+      return;
+    }
+    if (isNaN(maxVal)) maxVal = 999; // treat ∞ / blank as top floor
+
+    // Comisión — strip currency symbols, dots, commas
+    const comRaw = String(fila['Comisión']).replace(/[$,.]/g, '').trim();
+    const comVal = parseInt(comRaw, 10);
+    if (isNaN(comVal)) {
+      console.warn(`  Fila ${i + 2}: Comisión inválida ("${fila['Comisión']}"), se usa 0.`);
+    }
+
+    const entry = {
+      floor:      pisoNum,
+      label:      `PISO ${pisoNum}`,
+      min:        minVal,
+      max:        maxVal,
+      commission: isNaN(comVal) ? 0 : comVal,
+    };
+
+    console.log(`  Fila ${String(i + 2).padStart(3)}: ${entry.label}  ${entry.min}–${entry.max === 999 ? '∞' : entry.max} líneas  $${entry.commission.toLocaleString('es-CO')}`);
+    comisiones.push(entry);
+  });
+
+  // Sort by floor number ascending
+  comisiones.sort((a, b) => a.floor - b.floor);
+
+  fs.writeFileSync(COMISIONES_PATH, JSON.stringify(comisiones, null, 2), 'utf-8');
+  console.log(`\n🚀  comisiones.json actualizado (${comisiones.length} pisos).`);
 }
 
 // ─── Lógica principal ─────────────────────────────────────────────────────────
@@ -75,139 +225,22 @@ function main() {
   console.log('  ACTUALIZADOR — DASHBOARD USO MOVISTAR MÉXICO');
   console.log('='.repeat(60));
 
-  // 1. Verificar existencia del archivo Excel
   if (!fs.existsSync(EXCEL_PATH)) {
     console.error(`\n❌  No se encontró el archivo Excel:`);
-    console.error(`    ${EXCEL_PATH}`);
-    console.error('\n   Crea el archivo con las columnas: Asesor | DN | Nombre Cliente | USO\n');
+    console.error(`    ${EXCEL_PATH}\n`);
     process.exit(1);
   }
 
-  // 2. Leer Excel
-  console.log(`\n📂  Leyendo Excel: ${EXCEL_PATH}`);
-  const workbook  = XLSX.readFile(EXCEL_PATH);
-  const sheetName = workbook.SheetNames[0];
-  const sheet     = workbook.Sheets[sheetName];
-  const filas     = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+  console.log(`\n📂  Leyendo: ${EXCEL_PATH}`);
+  const workbook = XLSX.readFile(EXCEL_PATH);
+  console.log(`    Hojas disponibles: ${workbook.SheetNames.join(', ')}`);
 
-  if (!filas.length) {
-    console.warn('⚠️   El archivo Excel está vacío. No hay cambios que aplicar.\n');
-    process.exit(0);
-  }
+  procesarUSO(workbook);
+  procesarCOMISIONES(workbook);
 
-  console.log(`    Hoja: "${sheetName}"  |  Filas encontradas: ${filas.length}`);
-
-  // 3. Verificar columnas requeridas
-  const columnas = Object.keys(filas[0]);
-  const required = ['DN', 'USO'];
-  for (const col of required) {
-    if (!columnas.includes(col)) {
-      console.error(`\n❌  Columna obligatoria no encontrada: "${col}"`);
-      console.error(`    Columnas detectadas: ${columnas.join(', ')}`);
-      console.error('    El archivo debe tener: Asesor | DN | Nombre Cliente | USO\n');
-      process.exit(1);
-    }
-  }
-
-  // 4. Leer registros actuales del dashboard
-  if (!fs.existsSync(REGISTROS_PATH)) {
-    console.error(`\n❌  No se encontró el archivo de registros:`);
-    console.error(`    ${REGISTROS_PATH}\n`);
-    process.exit(1);
-  }
-
-  const registros = JSON.parse(fs.readFileSync(REGISTROS_PATH, 'utf-8'));
-  console.log(`\n📋  Registros en el dashboard: ${registros.length}`);
-
-  // Índice por DN para búsqueda rápida (un DN puede tener múltiples registros)
-  const indicePorDN = {};
-  registros.forEach((reg, idx) => {
-    const dn = String(reg.dn).trim();
-    if (!indicePorDN[dn]) indicePorDN[dn] = [];
-    indicePorDN[dn].push(idx);
-  });
-
-  // 5. Procesar cada fila del Excel
-  console.log('\n🔄  Procesando filas...\n');
-
-  let actualizados  = 0;
-  let sinCambio     = 0;
-  let noEncontrados = 0;
-  let invalidos     = 0;
-  const ahora = new Date().toISOString();
-
-  filas.forEach((fila, i) => {
-    const dnRaw    = fila['DN'];
-    const usoRaw   = fila['USO'];
-    const asesor   = fila['Asesor']          || '';
-    const cliente  = fila['Nombre Cliente']  || '';
-
-    const dn       = String(dnRaw).trim();
-    const nuevoEstado = normalizarUSO(usoRaw);
-
-    const prefijo = `  Fila ${String(i + 2).padStart(3)}: DN=${dn.padEnd(12)} USO="${usoRaw}"`;
-
-    // Valor USO vacío o irreconocible → ignorar
-    if (!nuevoEstado) {
-      if (String(usoRaw).trim() === '') {
-        console.log(`${prefijo}  →  ⏭️  (vacío, se omite)`);
-      } else {
-        console.log(`${prefijo}  →  ⚠️  Valor USO no reconocido, se omite`);
-        invalidos++;
-      }
-      return;
-    }
-
-    // Buscar registro(s) coincidentes por DN
-    const indices = indicePorDN[dn];
-    if (!indices || indices.length === 0) {
-      console.log(`${prefijo}  →  ❓  DN no encontrado en el dashboard`);
-      noEncontrados++;
-      return;
-    }
-
-    // Actualizar todos los registros con ese DN
-    indices.forEach((idx) => {
-      const reg = registros[idx];
-      if (reg.estado === nuevoEstado) {
-        console.log(`${prefijo}  →  ✅  Sin cambio (ya es "${nuevoEstado}")`);
-        sinCambio++;
-      } else {
-        const estadoAnterior = reg.estado;
-        registros[idx] = {
-          ...reg,
-          estado:    nuevoEstado,
-          updatedAt: ahora,
-        };
-        console.log(`${prefijo}  →  🔄  "${estadoAnterior}" → "${nuevoEstado}"`);
-        actualizados++;
-      }
-    });
-  });
-
-  // 6. Guardar registros actualizados
-  fs.writeFileSync(
-    REGISTROS_PATH,
-    JSON.stringify(registros, null, 2),
-    'utf-8'
-  );
-
-  // 7. Resumen final
-  console.log('\n' + '─'.repeat(60));
-  console.log('  RESUMEN');
-  console.log('─'.repeat(60));
-  console.log(`  ✅  Registros actualizados : ${actualizados}`);
-  console.log(`  ⏭️   Sin cambio             : ${sinCambio}`);
-  console.log(`  ❓  DN no encontrado       : ${noEncontrados}`);
-  console.log(`  ⚠️   Valores inválidos      : ${invalidos}`);
-  console.log('─'.repeat(60));
-
-  if (actualizados > 0) {
-    console.log(`\n🚀  Archivo actualizado: ${REGISTROS_PATH}`);
-    console.log('    El dashboard se recargará automáticamente si está en ejecución.\n');
-  } else {
-    console.log('\n   No hubo cambios que aplicar.\n');
-  }
+  console.log('\n' + '='.repeat(60));
+  console.log('  El dashboard se recargará automáticamente.');
+  console.log('='.repeat(60) + '\n');
 }
 
 main();

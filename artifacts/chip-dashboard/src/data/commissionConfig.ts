@@ -1,24 +1,24 @@
 /**
  * Commission Configuration
  * ========================
- * Edit this file to adjust floors, min/max lines, and commission amounts.
- * All dashboard panels will recalculate automatically.
+ * Commission floors are now stored in comisiones.json and driven by the
+ * COMISIONES sheet in datos/DATOS.xlsx.
+ *
+ * To update: edit datos/DATOS.xlsx → run `node actualizar.js`
+ * Vite will hot-reload the dashboard automatically.
  */
+
+import _comisionesJSON from './comisiones.json';
 
 export interface CommissionFloor {
   floor: number;
   label: string;
   min: number;   // minimum lines to be in this floor
-  max: number;   // maximum lines in this floor (use 999 for top floor)
-  commission: number; // Colombian pesos
+  max: number;   // maximum lines in this floor (999 = top floor / unlimited)
+  commission: number; // pesos
 }
 
-export const COMMISSION_FLOORS: CommissionFloor[] = [
-  { floor: 1, label: 'PISO 1', min: 1,  max: 20,  commission: 161_500 },
-  { floor: 2, label: 'PISO 2', min: 21, max: 25,  commission: 320_000 },
-  { floor: 3, label: 'PISO 3', min: 26, max: 30,  commission: 520_000 },
-  { floor: 4, label: 'PISO 4', min: 31, max: 999, commission: 750_000 },
-];
+export const COMMISSION_FLOORS: CommissionFloor[] = _comisionesJSON as CommissionFloor[];
 
 export const MONTHLY_META_PCT = 85; // Meta mensual % Uso
 
@@ -43,15 +43,15 @@ export function linesToNextFloor(lines: number): number {
   return next.min - lines;
 }
 
-/** Progress pct within the current floor (0-100) */
+/** Progress pct within the current floor (0–100) */
 export function floorProgress(lines: number): number {
   const current = getFloorForLines(lines);
-  const floorSize = current.max - current.min + 1;
+  const floorSize = current.max === 999 ? current.min + 10 : current.max - current.min + 1;
   const posInFloor = lines - current.min;
   return Math.min(100, Math.round((posInFloor / floorSize) * 100));
 }
 
-/** Format number as Colombian peso string */
+/** Format number as peso string */
 export function formatCOP(amount: number): string {
   return `$${amount.toLocaleString('es-CO')}`;
 }

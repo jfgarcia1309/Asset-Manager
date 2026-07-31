@@ -99,15 +99,15 @@ export function AlertsRow({ registros }: AlertsRowProps) {
       <div className="bg-card border border-border/60 rounded-xl p-4 shadow-lg flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-            Esquema de Comisiones Configurable
+            Esquema de Comisiones
           </h2>
-          <span className="text-[9px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full shrink-0 font-semibold">
-            commissionConfig.ts
+          <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full shrink-0 font-semibold">
+            DATOS.xlsx · COMISIONES
           </span>
         </div>
 
         <p className="text-[10px] text-muted-foreground leading-relaxed">
-          Administrador puede ajustar pisos, líneas min/máx y comisiones sin tocar código.
+          Pisos, líneas y comisiones se actualizan desde la hoja COMISIONES del archivo DATOS.xlsx al ejecutar <span className="text-white/60 font-mono">node actualizar.js</span>.
         </p>
 
         <div className="flex-1 overflow-hidden">
