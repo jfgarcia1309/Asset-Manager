@@ -1,0 +1,181 @@
+🚨 AJUSTES FINALES - NO ROMPER NADA
+
+IMPORTANTE
+
+NO crear un proyecto nuevo.
+
+NO cambiar el diseño.
+
+NO modificar la arquitectura.
+
+NO cambiar componentes existentes.
+
+NO cambiar tecnologías.
+
+NO romper ninguna funcionalidad.
+
+Trabaja EXCLUSIVAMENTE sobre el proyecto actual.
+
+El objetivo de esta tarea es únicamente corregir y perfeccionar funcionalidades existentes.
+
+==========================================================
+
+1. TOP ASESORES (RANKING)
+
+Actualmente el panel Top Asesores siempre aparece.
+
+Modificar la lógica.
+
+Si el filtro está en:
+
+TODOS LOS ASESORES
+
+Mostrar el panel normalmente.
+
+Si se selecciona un asesor específico:
+
+OCULTAR completamente el panel Top Asesores.
+
+En su lugar mostrar una nueva tarjeta llamada:
+
+🎯 PROGRESO HACIA LA COMISIÓN
+
+Debe mostrar:
+
+• Líneas vendidas.
+• Líneas con USO.
+• Piso actual.
+• Próximo piso.
+• Líneas que faltan para alcanzar la siguiente comisión.
+• Comisión proyectada.
+
+Todo calculado automáticamente.
+
+==========================================================
+
+2. EXPORTAR INFORME GERENCIAL
+
+Actualmente el botón no funciona.
+
+Corregir completamente.
+
+Antes de exportar SIEMPRE solicitar contraseña.
+
+Contraseña temporal:
+
+Colombia2040*
+
+Si la contraseña es incorrecta:
+
+Mostrar mensaje de error.
+
+Si es correcta:
+
+Exportar correctamente el archivo Excel con todas las hojas ya definidas.
+
+==========================================================
+
+3. CONTRASEÑA PARA ACTUALIZAR VENCIDOS
+
+Actualmente solicita contraseña pero no funciona.
+
+La contraseña temporal será:
+
+Colombia2040*
+
+Corregir el funcionamiento.
+
+==========================================================
+
+4. INICIALIZACIÓN DEL DASHBOARD
+
+Actualmente el Dashboard carga datos de ejemplo.
+
+Eliminar completamente todos los datos de demostración (mock data).
+
+El Dashboard debe iniciar completamente vacío.
+
+NO eliminar la estructura.
+
+NO eliminar los gráficos.
+
+NO eliminar los indicadores.
+
+Simplemente iniciar sin registros.
+
+Toda la información deberá aparecer únicamente cuando existan registros cargados por el usuario o cuando se procese el archivo DATOS.xlsx.
+
+==========================================================
+
+5. CONFIGURACIÓN DESDE DATOS.xlsx
+
+Eliminar las contraseñas escritas directamente en el código.
+
+Crear una nueva hoja dentro del archivo DATOS.xlsx llamada:
+
+CONFIGURACION
+
+Desde esta hoja el Dashboard deberá leer automáticamente:
+
+• Contraseña Supervisor
+• Contraseña Exportación
+
+La estructura será:
+
+Parametro | Valor
+
+Ejemplo:
+
+PasswordSupervisor | Colombia2040*
+PasswordExportacion | Colombia2040*
+
+El Dashboard deberá utilizar SIEMPRE estos valores.
+
+Si el archivo DATOS.xlsx cambia y posteriormente se ejecuta:
+
+node actualizar.js
+
+Las nuevas contraseñas deberán actualizarse automáticamente sin modificar el código fuente.
+
+Toda la configuración futura deberá provenir desde esta hoja CONFIGURACION.
+
+==========================================================
+
+6. TÍTULO
+
+Actualmente aparece:
+
+DASHBOARD USO MOVISTAR MÉXICO
+Día tras día
+Inicio de operación: 01/02/2026
+
+Eliminar completamente:
+
+• Día tras día
+• Inicio de operación: 01/02/2026
+
+Debe quedar únicamente:
+
+DASHBOARD USO MOVISTAR MÉXICO
+
+Manteniendo exactamente el mismo estilo visual.
+
+==========================================================
+
+VERIFICACIONES
+
+Antes de finalizar verificar:
+
+✓ El proyecto compile correctamente.
+
+✓ El Dashboard continúe siendo responsive.
+
+✓ No exista scroll horizontal.
+
+✓ No se rompa ninguna funcionalidad existente.
+
+✓ No modificar el diseño.
+
+✓ No agregar nuevas funcionalidades diferentes a las solicitadas.
+
+Cuando termines DETENTE.
