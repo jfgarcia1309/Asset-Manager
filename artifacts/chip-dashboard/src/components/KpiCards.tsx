@@ -18,12 +18,24 @@ const item = {
 
 const META = 85;
 
+/** Returns color tokens for the % USO compliance card based on the actual percentage */
+function getUsoPctStyle(pct: number): { color: string; glow: string; bgAccent: string } {
+  if (pct >= 70) return { color: '#16a34a', glow: 'rgba(22,163,74,0.28)',    bgAccent: 'rgba(22,163,74,0.13)'   }; // Verde intenso
+  if (pct >= 60) return { color: '#22c55e', glow: 'rgba(34,197,94,0.28)',    bgAccent: 'rgba(34,197,94,0.13)'   }; // Verde
+  if (pct >= 55) return { color: '#86efac', glow: 'rgba(134,239,172,0.28)',  bgAccent: 'rgba(134,239,172,0.13)' }; // Verde claro
+  if (pct >= 50) return { color: '#f97316', glow: 'rgba(249,115,22,0.28)',   bgAccent: 'rgba(249,115,22,0.13)'  }; // Naranja
+  return               { color: '#ef4444', glow: 'rgba(239,68,68,0.28)',    bgAccent: 'rgba(239,68,68,0.13)'   }; // Rojo
+}
+
 export function KpiCards({ registros }: KpiCardsProps) {
-  const ventas    = registros.length;
-  const uso       = registros.filter(r => USO_STATES.has(r.estado)).length;
-  const noUso     = registros.filter(r => NO_USO_STATES.has(r.estado)).length;
+  const ventas     = registros.length;
+  const uso        = registros.filter(r => USO_STATES.has(r.estado)).length;
+  const noUso      = registros.filter(r => NO_USO_STATES.has(r.estado)).length;
   const pendientes = registros.filter(r => !USO_STATES.has(r.estado) && !NO_USO_STATES.has(r.estado)).length;
-  const pct        = ventas > 0 ? ((uso / ventas) * 100).toFixed(1) : '0.0';
+  const pctNum     = ventas > 0 ? (uso / ventas) * 100 : 0;
+  const pct        = pctNum.toFixed(1);
+
+  const usoStyle = getUsoPctStyle(pctNum);
 
   const KPIS = [
     {
@@ -67,9 +79,9 @@ export function KpiCards({ registros }: KpiCardsProps) {
       value: `${pct}%`,
       subtitle: 'Cumplimiento',
       icon: TrendingUp,
-      color: '#06b6d4',
-      glow: 'rgba(6,182,212,0.25)',
-      bgAccent: 'rgba(6, 182, 212, 0.12)',
+      color: usoStyle.color,
+      glow: usoStyle.glow,
+      bgAccent: usoStyle.bgAccent,
     },
     {
       title: 'Meta % USO',

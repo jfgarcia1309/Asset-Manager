@@ -8,7 +8,7 @@ import {
   todayISO,
   type Registro,
 } from '@/data/mockData';
-import { ClipboardList, Lock, AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
+import { ClipboardList, Lock, AlertTriangle, Clock, CheckCircle2, Pencil } from 'lucide-react';
 
 interface ClientesHoyRowProps {
   registros: Registro[];
@@ -16,7 +16,8 @@ interface ClientesHoyRowProps {
   advisorId: string;
 }
 
-type PendingUpdate = { id: string; newEstado: string };
+type PendingUpdate      = { id: string; newEstado: string };
+type PendingObservacion = { id: string; current: string };
 
 function formatDateTime(iso: string): string {
   const d = new Date(iso);
@@ -29,9 +30,17 @@ function formatDateTime(iso: string): string {
 export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps) {
   const today = todayISO();
 
+  // Estado update (past-due — password protected)
   const [pendingUpdate, setPendingUpdate] = useState<PendingUpdate | null>(null);
   const [password, setPassword]           = useState('');
   const [pwError, setPwError]             = useState(false);
+
+  // Observaciones edit (supervisor-protected)
+  const [pendingObs, setPendingObs]       = useState<PendingObservacion | null>(null);
+  const [obsPassword, setObsPassword]     = useState('');
+  const [obsNewText, setObsNewText]       = useState('');
+  const [obsError, setObsError]           = useState(false);
+  const [obsUnlocked, setObsUnlocked]     = useState(false);
 
   // Categorize records
   const fvcHoy     = registros.filter(r => fmtISO(r.fvc) === today && !FINAL_STATES.has(r.estado));
@@ -39,14 +48,14 @@ export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps)
   const pendientes = registros.filter(r => fmtISO(r.fvc) > today && !FINAL_STATES.has(r.estado));
   const finalizados = registros.filter(r => FINAL_STATES.has(r.estado));
 
-  // Update estado directly (FVC = today)
+  // ── Estado update helpers ────────────────────────────────────────────────────
+
   const applyUpdate = (id: string, newEstado: string) => {
     setRegistros(prev =>
       prev.map(r => r.id === id ? { ...r, estado: newEstado, updatedAt: new Date().toISOString() } : r)
     );
   };
 
-  // Initiate password-protected update (FVC already passed)
   const requestProtectedUpdate = (id: string, newEstado: string) => {
     setPendingUpdate({ id, newEstado });
     setPassword('');
@@ -54,10 +63,7 @@ export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps)
   };
 
   const confirmProtectedUpdate = () => {
-    if (password !== ADMIN_PASSWORD) {
-      setPwError(true);
-      return;
-    }
+    if (password !== ADMIN_PASSWORD) { setPwError(true); return; }
     if (pendingUpdate) {
       applyUpdate(pendingUpdate.id, pendingUpdate.newEstado);
       setPendingUpdate(null);
@@ -70,6 +76,41 @@ export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps)
     setPendingUpdate(null);
     setPassword('');
     setPwError(false);
+  };
+
+  // ── Observaciones helpers ────────────────────────────────────────────────────
+
+  const openObsModal = (id: string, current: string) => {
+    setPendingObs({ id, current });
+    setObsPassword('');
+    setObsNewText(current);
+    setObsError(false);
+    setObsUnlocked(false);
+  };
+
+  const verifyObsPassword = () => {
+    if (obsPassword !== ADMIN_PASSWORD) { setObsError(true); return; }
+    setObsUnlocked(true);
+    setObsError(false);
+  };
+
+  const saveObservaciones = () => {
+    if (!pendingObs) return;
+    setRegistros(prev =>
+      prev.map(r => r.id === pendingObs.id ? { ...r, observaciones: obsNewText || undefined } : r)
+    );
+    setPendingObs(null);
+    setObsPassword('');
+    setObsNewText('');
+    setObsUnlocked(false);
+  };
+
+  const cancelObs = () => {
+    setPendingObs(null);
+    setObsPassword('');
+    setObsNewText('');
+    setObsUnlocked(false);
+    setObsError(false);
   };
 
   return (
@@ -99,6 +140,7 @@ export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps)
               registro={r}
               canEdit
               onUpdate={newEstado => applyUpdate(r.id, newEstado)}
+              onEditObs={() => openObsModal(r.id, r.observaciones ?? '')}
             />
           ))}
         </Section>
@@ -118,6 +160,7 @@ export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps)
               canEdit
               isProtected
               onUpdate={newEstado => requestProtectedUpdate(r.id, newEstado)}
+              onEditObs={() => openObsModal(r.id, r.observaciones ?? '')}
             />
           ))}
         </Section>
@@ -135,6 +178,7 @@ export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps)
               key={r.id}
               registro={r}
               canEdit={false}
+              onEditObs={() => openObsModal(r.id, r.observaciones ?? '')}
             />
           ))}
         </Section>
@@ -152,12 +196,13 @@ export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps)
               key={r.id}
               registro={r}
               canEdit={false}
+              onEditObs={() => openObsModal(r.id, r.observaciones ?? '')}
             />
           ))}
         </Section>
       </div>
 
-      {/* Password modal */}
+      {/* ── Modal: contraseña para actualizar estado vencido ─────────────────── */}
       {pendingUpdate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-card border border-border rounded-xl p-6 shadow-2xl w-full max-w-sm mx-4 flex flex-col gap-4">
@@ -179,24 +224,68 @@ export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps)
                 placeholder="••••••••"
                 className="w-full bg-background border border-border/60 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/30 placeholder:text-muted-foreground/40 transition-colors"
               />
-              {pwError && (
-                <p className="text-xs text-red-400 font-medium">Contraseña incorrecta. Inténtalo de nuevo.</p>
-              )}
+              {pwError && <p className="text-xs text-red-400 font-medium">Contraseña incorrecta. Inténtalo de nuevo.</p>}
             </div>
             <div className="flex gap-2 mt-1">
-              <button
-                onClick={cancelProtectedUpdate}
-                className="flex-1 border border-border/60 text-muted-foreground hover:text-white hover:border-border text-xs font-bold py-2 px-4 rounded-lg transition-colors"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={confirmProtectedUpdate}
-                className="flex-1 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors"
-              >
-                Confirmar
-              </button>
+              <button onClick={cancelProtectedUpdate} className="flex-1 border border-border/60 text-muted-foreground hover:text-white hover:border-border text-xs font-bold py-2 px-4 rounded-lg transition-colors">Cancelar</button>
+              <button onClick={confirmProtectedUpdate} className="flex-1 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors">Confirmar</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal: observaciones (supervisor) ───────────────────────────────── */}
+      {pendingObs && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-card border border-border rounded-xl p-6 shadow-2xl w-full max-w-sm mx-4 flex flex-col gap-4">
+            <div className="flex items-center gap-2">
+              <Pencil className="w-5 h-5 text-blue-400" />
+              <h3 className="text-sm font-bold text-white">Observaciones del supervisor</h3>
+            </div>
+
+            {!obsUnlocked ? (
+              <>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Solo el supervisor puede editar las observaciones. Ingrese la contraseña para continuar.
+                </p>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Contraseña supervisor</label>
+                  <input
+                    type="password"
+                    value={obsPassword}
+                    onChange={e => { setObsPassword(e.target.value); setObsError(false); }}
+                    onKeyDown={e => e.key === 'Enter' && verifyObsPassword()}
+                    autoFocus
+                    placeholder="••••••••"
+                    className="w-full bg-background border border-border/60 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/30 placeholder:text-muted-foreground/40 transition-colors"
+                  />
+                  {obsError && <p className="text-xs text-red-400 font-medium">Contraseña incorrecta.</p>}
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={cancelObs} className="flex-1 border border-border/60 text-muted-foreground hover:text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors">Cancelar</button>
+                  <button onClick={verifyObsPassword} className="flex-1 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors">Verificar</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground">Campo libre · opcional · no afecta indicadores.</p>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Observaciones</label>
+                  <textarea
+                    value={obsNewText}
+                    onChange={e => setObsNewText(e.target.value)}
+                    autoFocus
+                    rows={3}
+                    placeholder="Escriba la observación aquí…"
+                    className="w-full bg-background border border-border/60 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/30 placeholder:text-muted-foreground/40 transition-colors resize-none"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={cancelObs} className="flex-1 border border-border/60 text-muted-foreground hover:text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors">Cancelar</button>
+                  <button onClick={saveObservaciones} className="flex-1 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors">Guardar</button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -233,7 +322,7 @@ function Section({ title, count, icon, accentColor, emptyMsg, children }: Sectio
           {count}
         </span>
       </div>
-      <div className="flex-1 overflow-y-auto max-h-[260px] p-2 flex flex-col gap-2">
+      <div className="flex-1 overflow-y-auto max-h-[280px] p-2 flex flex-col gap-2">
         {count === 0
           ? <p className="text-xs text-muted-foreground/50 text-center py-6">{emptyMsg}</p>
           : children
@@ -248,9 +337,10 @@ interface ClientCardProps {
   canEdit: boolean;
   isProtected?: boolean;
   onUpdate?: (newEstado: string) => void;
+  onEditObs: () => void;
 }
 
-function ClientCard({ registro: r, canEdit, isProtected, onUpdate }: ClientCardProps) {
+function ClientCard({ registro: r, canEdit, isProtected, onUpdate, onEditObs }: ClientCardProps) {
   const eStyle = ESTADO_STYLES[r.estado] ?? { bg: 'rgba(100,116,139,0.12)', border: 'rgba(100,116,139,0.35)', text: '#94a3b8' };
 
   return (
@@ -260,9 +350,16 @@ function ClientCard({ registro: r, canEdit, isProtected, onUpdate }: ClientCardP
           <p className="font-bold text-white leading-tight">{r.cliente}</p>
           <p className="text-muted-foreground font-mono text-[10px]">{r.dn}</p>
         </div>
-        {isProtected && (
-          <Lock className="w-3 h-3 text-amber-400 shrink-0 mt-0.5" />
-        )}
+        <div className="flex items-center gap-1 shrink-0">
+          {isProtected && <Lock className="w-3 h-3 text-amber-400" />}
+          <button
+            onClick={onEditObs}
+            title="Editar observaciones (supervisor)"
+            className="p-0.5 rounded text-muted-foreground/50 hover:text-blue-400 transition-colors"
+          >
+            <Pencil className="w-3 h-3" />
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-1">
@@ -277,6 +374,12 @@ function ClientCard({ registro: r, canEdit, isProtected, onUpdate }: ClientCardP
           {r.estado}
         </span>
       </div>
+
+      {r.observaciones && (
+        <p className="text-[9px] text-blue-300/70 font-medium leading-relaxed border-l-2 border-blue-500/30 pl-2">
+          {r.observaciones}
+        </p>
+      )}
 
       {r.updatedAt && (
         <p className="text-[9px] text-muted-foreground/50 font-mono">

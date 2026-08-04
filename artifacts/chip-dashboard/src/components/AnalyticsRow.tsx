@@ -99,9 +99,10 @@ export function AnalyticsRow({ registros, advisorId }: AnalyticsRowProps) {
       const advRegs = registros.filter(r => r.asesor === a.name);
       const usoCount = advRegs.filter(r => USO_STATES.has(r.estado)).length;
       const usoPct = advRegs.length > 0 ? +((usoCount / advRegs.length) * 100).toFixed(1) : 0;
-      return { ...a, usoPct, advRegs: advRegs.length };
+      const floor = getFloorForLines(advRegs.length);
+      return { ...a, usoPct, advRegsCount: advRegs.length, floor };
     })
-    .filter(a => a.advRegs > 0)
+    .filter(a => a.advRegsCount > 0)
     .sort((a, b) => b.usoPct - a.usoPct)
     .slice(0, 3);
 
@@ -172,7 +173,6 @@ export function AnalyticsRow({ registros, advisorId }: AnalyticsRowProps) {
             <div className="flex flex-col gap-2.5 flex-1 justify-center">
               {ranked.map((adv, idx) => {
                 const m = MEDAL_STYLES[idx] ?? MEDAL_STYLES[2];
-                const floor = getFloorForLines(adv.lines);
                 return (
                   <div
                     key={adv.id}
@@ -188,7 +188,7 @@ export function AnalyticsRow({ registros, advisorId }: AnalyticsRowProps) {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-white truncate">{adv.name}</p>
                       <p className="text-[10px] text-muted-foreground">
-                        {adv.advRegs} registros · {floor.label}
+                        {adv.advRegsCount} registros · {adv.floor.label}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
@@ -196,7 +196,7 @@ export function AnalyticsRow({ registros, advisorId }: AnalyticsRowProps) {
                         {adv.usoPct}%
                       </div>
                       <div className="text-[10px] text-emerald-400 font-semibold">
-                        +{formatCOP(adv.commission)}
+                        +{formatCOP(adv.floor.commission)}
                       </div>
                     </div>
                   </div>

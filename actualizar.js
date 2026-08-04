@@ -32,6 +32,7 @@ const EXCEL_PATH      = path.join(__dirname, 'datos', 'DATOS.xlsx');
 const REGISTROS_PATH  = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'registros.json');
 const COMISIONES_PATH = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'comisiones.json');
 const CONFIG_PATH     = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'config.json');
+const ADVISORS_PATH   = path.join(__dirname, 'artifacts', 'chip-dashboard', 'src', 'data', 'advisors.json');
 
 // ─── Estados válidos del sistema ──────────────────────────────────────────────
 const ESTADOS_VALIDOS = new Set([
@@ -220,6 +221,49 @@ function procesarCOMISIONES(workbook) {
   console.log(`\n🚀  comisiones.json actualizado (${comisiones.length} pisos).`);
 }
 
+// ─── Procesar hoja ASESORES ───────────────────────────────────────────────────
+function procesarASESORES(workbook) {
+  const sheetName = workbook.SheetNames.find(n => n.trim().toUpperCase() === 'ASESORES');
+  if (!sheetName) {
+    console.warn('\n⚠️   No se encontró la hoja "ASESORES". Se conserva la lista actual.');
+    return;
+  }
+
+  const sheet = workbook.Sheets[sheetName];
+  const filas = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+  console.log(`\n👥  Hoja ASESORES — Filas encontradas: ${filas.length}`);
+
+  if (!filas.length) {
+    console.warn('    La hoja ASESORES está vacía.');
+    return;
+  }
+
+  // Accept "Nombre" or "Asesor" as column name
+  const columnas = Object.keys(filas[0]);
+  const nameCol = columnas.find(c => ['NOMBRE', 'ASESOR'].includes(c.trim().toUpperCase()));
+  if (!nameCol) {
+    console.error(`\n❌  Columna "Nombre" no encontrada en hoja ASESORES.`);
+    console.error(`    Columnas detectadas: ${columnas.join(', ')}`);
+    return;
+  }
+
+  const advisors = [];
+  filas.forEach((fila, i) => {
+    const nombre = String(fila[nameCol]).trim();
+    if (!nombre) return;
+    advisors.push({ id: String(i + 1), name: nombre });
+    console.log(`  ✅  Asesor ${i + 1}: ${nombre}`);
+  });
+
+  if (!advisors.length) {
+    console.warn('    No se encontraron asesores válidos.');
+    return;
+  }
+
+  fs.writeFileSync(ADVISORS_PATH, JSON.stringify(advisors, null, 2), 'utf-8');
+  console.log(`\n🚀  advisors.json actualizado (${advisors.length} asesores).`);
+}
+
 // ─── Procesar hoja CONFIGURACION ─────────────────────────────────────────────
 function procesarCONFIGURACION(workbook) {
   const sheetName = workbook.SheetNames.find(n => n.trim().toUpperCase() === 'CONFIGURACION');
@@ -274,6 +318,7 @@ function main() {
   const workbook = XLSX.readFile(EXCEL_PATH);
   console.log(`    Hojas disponibles: ${workbook.SheetNames.join(', ')}`);
 
+  procesarASESORES(workbook);
   procesarUSO(workbook);
   procesarCOMISIONES(workbook);
   procesarCONFIGURACION(workbook);

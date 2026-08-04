@@ -78,14 +78,18 @@ function buildResumenEjecutivo(
   ];
 
   const estados = [
-    'PENDIENTE', 'YA TIENE EL CHIP', 'EN ESPERA DEL CHIP',
+    'PENDIENTE', 'YA TIENE EL CHIP', 'USO EXITOSO', 'EN ESPERA DEL CHIP',
     'YA LE LLEGÓ EL CHIP A DOMICILIO', 'PASA A RECLAMAR EL CHIP',
-    'NO LE LLEGÓ EL CHIP', 'NO CONTACTO', 'NO VA A RECLAMAR EL CHIP',
-    'NO LE ENTREGAN EL CHIP',
+    'NO LE LLEGÓ EL CHIP', 'NO CONTACTO', 'CLIENTE NO CONTESTA',
+    'NO VA A RECLAMAR EL CHIP', 'NO LE ENTREGAN EL CHIP',
+    'TRATO INADECUADO EN CAC', 'COBRO DEL CHIP EN CAC', 'FILA MUY LARGA EN CAC',
+    'CAC SIN INVENTARIO', 'CAC NO ENCUENTRA EL PEDIDO', 'CLIENTE CAMBIÓ DE OPINIÓN',
+    'CLIENTE SOLICITA NUEVA FECHA', 'ENTREGA A DOMICILIO FALLIDA',
+    'DIRECCIÓN INCORRECTA', 'CHIP DAÑADO', 'NO USO',
   ];
   for (const e of estados) {
     const cnt = registros.filter(r => r.estado === e).length;
-    rows.push([e, cnt, pct(cnt, total)]);
+    if (cnt > 0) rows.push([e, cnt, pct(cnt, total)]);
   }
 
   const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -117,8 +121,8 @@ function buildRendimientoAsesor(registros: Registro[]): XLSX.WorkSheet {
     const noUso    = advRegs.filter(r => NO_USO_STATES.has(r.estado)).length;
     const pend     = advRegs.filter(r => r.estado === 'PENDIENTE').length;
     const usoPct   = total > 0 ? +((uso / total) * 100).toFixed(1) : 0;
-    const floor    = getFloorForLines(adv.lines);
-    const linFalt  = linesToNextFloor(adv.lines);
+    const floor    = getFloorForLines(total); // lines = count of registros
+    const linFalt  = linesToNextFloor(total);
 
     rows.push([
       adv.name,
@@ -159,7 +163,8 @@ function buildRendimientoAsesor(registros: Registro[]): XLSX.WorkSheet {
 function buildRegistroCompleto(registros: Registro[]): XLSX.WorkSheet {
   const header = [
     'ID', 'Fecha Registro', 'Asesor', 'DN Cliente',
-    'Nombre Cliente', 'FVC', 'Tipo Entrega', 'Estado', 'Última Actualización',
+    'Nombre Cliente', 'FVC', 'Tipo Entrega', 'Estado',
+    'Observaciones', 'Última Actualización',
   ];
 
   const rows: (string | number)[][] = [header];
@@ -174,6 +179,7 @@ function buildRegistroCompleto(registros: Registro[]): XLSX.WorkSheet {
       r.fvc,
       r.entrega,
       r.estado,
+      r.observaciones ?? '—',
       r.updatedAt
         ? new Date(r.updatedAt).toLocaleString('es-MX')
         : '—',
@@ -181,7 +187,7 @@ function buildRegistroCompleto(registros: Registro[]): XLSX.WorkSheet {
   }
 
   const ws = XLSX.utils.aoa_to_sheet(rows);
-  setColWidths(ws, [6, 14, 18, 14, 22, 12, 18, 32, 22]);
+  setColWidths(ws, [6, 14, 18, 14, 22, 12, 18, 32, 28, 22]);
   return ws;
 }
 
@@ -195,7 +201,7 @@ function buildClientesPorGestionar(registros: Registro[]): XLSX.WorkSheet {
   const pendientes  = registros.filter(r => fmtISO(r.fvc) > today  && !FINAL_STATES.has(r.estado));
   const finalizados = registros.filter(r => FINAL_STATES.has(r.estado));
 
-  const header = ['Categoría', 'Asesor', 'DN', 'Nombre Cliente', 'FVC', 'Estado', 'Días Vencidos'];
+  const header = ['Categoría', 'Asesor', 'DN', 'Nombre Cliente', 'FVC', 'Estado', 'Días Vencidos', 'Observaciones'];
   const rows: (string | number)[][] = [header];
 
   const addGroup = (label: string, group: Registro[]) => {
@@ -203,7 +209,7 @@ function buildClientesPorGestionar(registros: Registro[]): XLSX.WorkSheet {
     rows.push([`── ${label} (${group.length}) ──`]);
     for (const r of group) {
       const dias = fmtISO(r.fvc) < today ? daysSince(r.fvc) : 0;
-      rows.push([label, r.asesor, r.dn, r.cliente, r.fvc, r.estado, dias > 0 ? dias : '—']);
+      rows.push([label, r.asesor, r.dn, r.cliente, r.fvc, r.estado, dias > 0 ? dias : '—', r.observaciones ?? '—']);
     }
     rows.push([]);
   };
@@ -214,7 +220,7 @@ function buildClientesPorGestionar(registros: Registro[]): XLSX.WorkSheet {
   addGroup('FINALIZADOS', finalizados);
 
   const ws = XLSX.utils.aoa_to_sheet(rows);
-  setColWidths(ws, [14, 18, 14, 22, 12, 32, 12]);
+  setColWidths(ws, [14, 18, 14, 22, 12, 32, 12, 28]);
   return ws;
 }
 
@@ -250,18 +256,19 @@ function buildComisiones(): XLSX.WorkSheet {
 function buildEstadisticas(registros: Registro[]): XLSX.WorkSheet {
   const total = registros.length;
 
-  // Estado distribution
   const estados = [
-    'PENDIENTE', 'YA TIENE EL CHIP', 'EN ESPERA DEL CHIP',
+    'PENDIENTE', 'YA TIENE EL CHIP', 'USO EXITOSO', 'EN ESPERA DEL CHIP',
     'YA LE LLEGÓ EL CHIP A DOMICILIO', 'PASA A RECLAMAR EL CHIP',
-    'NO LE LLEGÓ EL CHIP', 'NO CONTACTO', 'NO VA A RECLAMAR EL CHIP',
-    'NO LE ENTREGAN EL CHIP',
+    'NO LE LLEGÓ EL CHIP', 'NO CONTACTO', 'CLIENTE NO CONTESTA',
+    'NO VA A RECLAMAR EL CHIP', 'NO LE ENTREGAN EL CHIP',
+    'TRATO INADECUADO EN CAC', 'COBRO DEL CHIP EN CAC', 'FILA MUY LARGA EN CAC',
+    'CAC SIN INVENTARIO', 'CAC NO ENCUENTRA EL PEDIDO', 'CLIENTE CAMBIÓ DE OPINIÓN',
+    'CLIENTE SOLICITA NUEVA FECHA', 'ENTREGA A DOMICILIO FALLIDA',
+    'DIRECCIÓN INCORRECTA', 'CHIP DAÑADO', 'NO USO',
   ];
 
-  // Entrega distribution
   const entregas = ['CAC', 'Envío a domicilio'];
 
-  // Asesor breakdown
   const rows: (string | number)[][] = [
     ['ESTADÍSTICAS DETALLADAS'],
     [],
@@ -270,7 +277,7 @@ function buildEstadisticas(registros: Registro[]): XLSX.WorkSheet {
   ];
   for (const e of estados) {
     const cnt = registros.filter(r => r.estado === e).length;
-    rows.push([e, cnt, pct(cnt, total)]);
+    if (cnt > 0) rows.push([e, cnt, pct(cnt, total)]);
   }
 
   rows.push([]);
@@ -290,7 +297,7 @@ function buildEstadisticas(registros: Registro[]): XLSX.WorkSheet {
     const uso  = ar.filter(r => USO_STATES.has(r.estado)).length;
     const nuso = ar.filter(r => NO_USO_STATES.has(r.estado)).length;
     const pend = ar.filter(r => r.estado === 'PENDIENTE').length;
-    const floor= getFloorForLines(adv.lines);
+    const floor= getFloorForLines(ar.length); // lines = count of registros
     rows.push([adv.name, ar.length, uso, nuso, pend, pct(uso, ar.length), floor.label]);
   }
 

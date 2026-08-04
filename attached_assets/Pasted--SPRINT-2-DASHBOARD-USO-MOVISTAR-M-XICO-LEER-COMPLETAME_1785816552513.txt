@@ -1,0 +1,302 @@
+🚨 SPRINT 2 – DASHBOARD USO MOVISTAR MÉXICO
+⚠️ LEER COMPLETAMENTE ANTES DE MODIFICAR CUALQUIER ARCHIVO
+
+======================================================================
+REGLAS OBLIGATORIAS
+======================================================================
+
+Este Dashboard YA ESTÁ DESARROLLADO.
+
+NO crear un proyecto nuevo.
+
+NO rediseñar el Dashboard.
+
+NO modificar el layout.
+
+NO cambiar la estructura.
+
+NO cambiar colores.
+
+NO cambiar tipografía.
+
+NO cambiar gráficos.
+
+NO cambiar tarjetas KPI.
+
+NO cambiar componentes existentes.
+
+NO cambiar la identidad visual.
+
+NO cambiar React.
+
+NO cambiar Vite.
+
+NO cambiar TypeScript.
+
+NO cambiar Tailwind CSS.
+
+NO cambiar Express.
+
+NO cambiar Node.js.
+
+NO cambiar actualizar.js.
+
+NO cambiar la estructura del proyecto.
+
+NO romper ninguna funcionalidad existente.
+
+NO eliminar ninguna funcionalidad existente.
+
+Trabajar ÚNICAMENTE sobre el proyecto actual.
+
+Modificar únicamente los archivos estrictamente necesarios.
+
+======================================================================
+OBJETIVO
+======================================================================
+
+Convertir el Dashboard en una herramienta completamente operativa para el seguimiento del USO DE CHIP de Movistar México.
+
+El diseño actual ya fue aprobado.
+
+Debe conservarse exactamente igual.
+
+======================================================================
+1. LISTA DE ASESORES
+======================================================================
+
+Eliminar completamente todos los asesores de prueba.
+
+Todos los asesores deberán cargarse automáticamente desde la hoja:
+
+ASESORES
+
+del archivo DATOS.xlsx.
+
+Actualizar automáticamente:
+
+• Selector de asesor.
+
+• Registro Diario por Asesor.
+
+• Todos los filtros.
+
+Nunca volver a utilizar asesores escritos manualmente dentro del código.
+
+======================================================================
+2. REGISTRO DIARIO
+======================================================================
+
+Cuando un asesor registre una venta:
+
+NO podrá seleccionar un estado.
+
+El sistema deberá crear automáticamente:
+
+ESTADO = PENDIENTE
+
+El cliente deberá quedar automáticamente pendiente de gestión.
+
+======================================================================
+3. ACTUALIZACIÓN DEL ESTADO
+======================================================================
+
+El estado únicamente podrá actualizarse cuando llegue la fecha FVC.
+
+Hasta ese momento deberá permanecer como:
+
+PENDIENTE
+
+Agregar las siguientes opciones:
+
+• YA TIENE EL CHIP
+
+• YA LE LLEGÓ EL CHIP A DOMICILIO
+
+• PASA A RECLAMAR EL CHIP
+
+• NO VA A RECLAMAR EL CHIP
+
+• NO LE LLEGÓ EL CHIP
+
+• EN ESPERA DEL CHIP
+
+• TRATO INADECUADO EN CAC
+
+• COBRO DEL CHIP EN CAC
+
+• FILA MUY LARGA EN CAC
+
+• CAC SIN INVENTARIO
+
+• CAC NO ENCUENTRA EL PEDIDO
+
+• CLIENTE NO CONTESTA
+
+• CLIENTE CAMBIÓ DE OPINIÓN
+
+• CLIENTE SOLICITA NUEVA FECHA
+
+• ENTREGA A DOMICILIO FALLIDA
+
+• DIRECCIÓN INCORRECTA
+
+• CHIP DAÑADO
+
+• USO EXITOSO
+
+• NO USO
+
+======================================================================
+4. OBSERVACIONES
+======================================================================
+
+NO crear una opción llamada "OTRO".
+
+Agregar un campo adicional llamado:
+
+OBSERVACIONES
+
+Características:
+
+• Solo podrá editarlo un Supervisor.
+
+• Campo libre.
+
+• Opcional.
+
+• Puede quedar vacío.
+
+• Debe guardarse junto con el registro.
+
+• Debe exportarse al Excel.
+
+• No afecta indicadores.
+
+• No afecta estadísticas.
+
+======================================================================
+5. CLIENTES POR GESTIONAR HOY
+======================================================================
+
+Cuando el filtro sea:
+
+TODOS LOS ASESORES
+
+Mostrar todos los clientes pendientes.
+
+Cuando se seleccione un asesor:
+
+Mostrar únicamente los clientes pendientes de ese asesor.
+
+Actualizar automáticamente al cambiar el filtro.
+
+======================================================================
+6. FILTRO DE FECHA
+======================================================================
+
+El filtro de fecha existente en la parte superior del Dashboard deberá quedar completamente funcional.
+
+Al cambiar la fecha deberá actualizar automáticamente:
+
+• KPIs.
+
+• Gráficos.
+
+• Tabla.
+
+• Clientes por gestionar.
+
+• Ranking.
+
+• Indicadores.
+
+No crear nuevos filtros.
+
+Utilizar únicamente el filtro existente.
+
+======================================================================
+7. META % USO
+======================================================================
+
+Actualizar automáticamente la escala de colores:
+
+0% - 49% = Rojo
+
+50% - 54% = Naranja
+
+55% - 59% = Verde claro
+
+60% - 69% = Verde
+
+70% o superior = Verde intenso
+
+======================================================================
+8. USO POR TIPO DE ENTREGA
+======================================================================
+
+Este panel es uno de los indicadores más importantes.
+
+NO eliminarlo.
+
+NO modificar su diseño.
+
+Debe funcionar con datos reales provenientes de DATOS.xlsx.
+
+Debe permitir identificar claramente el impacto entre:
+
+• CAC
+
+• Domicilio
+
+======================================================================
+9. DATOS.xlsx
+======================================================================
+
+Verificar el funcionamiento completo de:
+
+• ASESORES
+
+• DATOS
+
+• COMISIONES
+
+• CONFIGURACION
+
+Todos los indicadores deberán actualizarse correctamente cuando se ejecute:
+
+node actualizar.js DATOS.xlsx
+
+======================================================================
+10. VERIFICACIONES
+======================================================================
+
+Antes de finalizar verificar:
+
+✓ El proyecto compila correctamente.
+
+✓ No existen errores.
+
+✓ No existe scroll horizontal.
+
+✓ Se mantiene exactamente el mismo diseño.
+
+✓ El Dashboard continúa siendo responsive.
+
+✓ No se rompe ninguna funcionalidad existente.
+
+✓ Solo se modifican los archivos estrictamente necesarios.
+
+======================================================================
+
+MUY IMPORTANTE
+
+NO improvisar.
+
+NO modificar funcionalidades ya terminadas.
+
+NO realizar cambios adicionales.
+
+Cuando termines:
+
+DETENTE.

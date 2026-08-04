@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MOCK_ADVISORS, MOCK_REGISTROS, ESTADO_STYLES, type Registro } from '@/data/mockData';
+import { MOCK_ADVISORS, ESTADO_STYLES, type Registro } from '@/data/mockData';
 import { Calendar, Save, User, Hash, Truck } from 'lucide-react';
 
 interface BottomRowProps {
@@ -14,19 +14,19 @@ const iconInputClass =
   'w-full bg-background border border-border/60 rounded-lg py-2 pl-9 pr-3 text-sm text-white focus:outline-none focus:border-blue-500/70 focus:ring-1 focus:ring-blue-500/30 placeholder:text-muted-foreground/40 transition-colors';
 
 export function BottomRow({ registros, setRegistros }: BottomRowProps) {
-  const [formAsesor, setFormAsesor] = useState(MOCK_ADVISORS[0].name);
+  const [formAsesor, setFormAsesor] = useState(MOCK_ADVISORS[0]?.name ?? '');
   const [fecha, setFecha]           = useState(() => {
     const n = new Date();
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
   });
-  const [dn, setDn]         = useState('');
+  const [dn, setDn]           = useState('');
   const [cliente, setCliente] = useState('');
   const [fvc, setFvc]         = useState('');
   const [entrega, setEntrega] = useState('CAC');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!dn || !cliente || !fvc) return;
+    if (!dn || !cliente || !fvc || !formAsesor) return;
 
     const fmt = (d: string) => {
       const p = d.split('-');
@@ -66,7 +66,11 @@ export function BottomRow({ registros, setRegistros }: BottomRowProps) {
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
                 <select value={formAsesor} onChange={e => setFormAsesor(e.target.value)} className={iconInputClass}>
-                  {MOCK_ADVISORS.map(a => <option key={a.id} value={a.name}>{a.name}</option>)}
+                  {MOCK_ADVISORS.length === 0 ? (
+                    <option value="">Sin asesores cargados</option>
+                  ) : (
+                    MOCK_ADVISORS.map(a => <option key={a.id} value={a.name}>{a.name}</option>)
+                  )}
                 </select>
               </div>
             </div>
@@ -138,7 +142,7 @@ export function BottomRow({ registros, setRegistros }: BottomRowProps) {
         </div>
 
         <div className="flex-1 overflow-auto max-h-[280px]">
-          <table className="w-full text-left border-collapse min-w-[760px]">
+          <table className="w-full text-left border-collapse min-w-[900px]">
             <thead className="sticky top-0 z-10">
               <tr className="bg-background text-muted-foreground text-[10px] uppercase tracking-wider">
                 <th className="py-2.5 pl-4 pr-3 font-semibold border-b border-border/50 whitespace-nowrap">Fecha</th>
@@ -147,7 +151,8 @@ export function BottomRow({ registros, setRegistros }: BottomRowProps) {
                 <th className="py-2.5 px-3 font-semibold border-b border-border/50 whitespace-nowrap">Nombre</th>
                 <th className="py-2.5 px-3 font-semibold border-b border-border/50 whitespace-nowrap">FVC</th>
                 <th className="py-2.5 px-3 font-semibold border-b border-border/50 whitespace-nowrap">Entrega</th>
-                <th className="py-2.5 pl-3 pr-4 font-semibold border-b border-border/50 whitespace-nowrap">Estado</th>
+                <th className="py-2.5 px-3 font-semibold border-b border-border/50 whitespace-nowrap">Estado</th>
+                <th className="py-2.5 pl-3 pr-4 font-semibold border-b border-border/50 whitespace-nowrap">Observaciones</th>
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -172,13 +177,19 @@ export function BottomRow({ registros, setRegistros }: BottomRowProps) {
                         {row.entrega}
                       </span>
                     </td>
-                    <td className="py-2 pl-3 pr-4">
+                    <td className="py-2 px-3">
                       <span
                         className="px-2 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap"
                         style={{ backgroundColor: eStyle.bg, borderColor: eStyle.border, color: eStyle.text }}
                       >
                         {row.estado}
                       </span>
+                    </td>
+                    <td className="py-2 pl-3 pr-4 text-muted-foreground max-w-[180px]">
+                      {row.observaciones
+                        ? <span className="text-white/70 line-clamp-1">{row.observaciones}</span>
+                        : <span className="text-muted-foreground/30 italic">—</span>
+                      }
                     </td>
                   </tr>
                 );
