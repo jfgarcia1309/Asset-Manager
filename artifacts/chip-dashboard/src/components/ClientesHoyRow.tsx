@@ -4,6 +4,7 @@ import {
   ESTADO_STYLES,
   ESTADOS_ACTUALIZABLES,
   ADMIN_PASSWORD,
+  MOCK_ADVISORS,
   fmtISO,
   todayISO,
   type Registro,
@@ -27,8 +28,17 @@ function formatDateTime(iso: string): string {
   });
 }
 
-export function ClientesHoyRow({ registros, setRegistros }: ClientesHoyRowProps) {
+export function ClientesHoyRow({ registros: allRegistros, setRegistros, advisorId }: ClientesHoyRowProps) {
   const today = todayISO();
+
+  // Apply advisor filter — date range is intentionally NOT applied here:
+  // clients must be managed regardless of the current date-range selection.
+  const registros = advisorId === 'all'
+    ? allRegistros
+    : allRegistros.filter(r => {
+        const adv = MOCK_ADVISORS.find(a => a.id === advisorId);
+        return adv ? r.asesor === adv.name : true;
+      });
 
   // Estado update (past-due — password protected)
   const [pendingUpdate, setPendingUpdate] = useState<PendingUpdate | null>(null);

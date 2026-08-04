@@ -53,7 +53,9 @@ function Dashboard() {
       <KpiCards registros={filteredRegistros} />
       <ChartRow registros={filteredRegistros} advisorId={advisorId} />
       <AnalyticsRow registros={filteredRegistros} advisorId={advisorId} />
-      <ClientesHoyRow registros={filteredRegistros} setRegistros={setRegistros} advisorId={advisorId} />
+      {/* ClientesHoyRow receives ALL registros — it applies only the advisor filter
+           internally so that clients outside the date range are still managed */}
+      <ClientesHoyRow registros={registros} setRegistros={setRegistros} advisorId={advisorId} />
       <BottomRow registros={filteredRegistros} setRegistros={setRegistros} />
       <AlertsRow registros={filteredRegistros} />
 

@@ -1,0 +1,263 @@
+🚨 SPRINT 3 – CONSOLIDACIÓN PARA PRODUCCIÓN (NO ROMPER NADA)
+
+IMPORTANTE
+
+Este Dashboard YA ESTÁ CONSTRUIDO.
+
+NO crear un proyecto nuevo.
+
+NO modificar el diseño.
+
+NO cambiar la arquitectura.
+
+NO cambiar React.
+
+NO cambiar Vite.
+
+NO cambiar TypeScript.
+
+NO cambiar Tailwind CSS.
+
+NO cambiar Express.
+
+NO cambiar Node.js.
+
+NO cambiar actualizar.js.
+
+NO cambiar componentes que ya funcionan.
+
+NO cambiar el aspecto visual.
+
+NO modificar colores.
+
+NO modificar tipografías.
+
+NO modificar la distribución del Dashboard.
+
+NO romper ninguna funcionalidad existente.
+
+Trabaja ÚNICAMENTE sobre el proyecto actual.
+
+Modifica únicamente los archivos estrictamente necesarios.
+
+======================================================================
+OBJETIVO
+======================================================================
+
+Dejar el Dashboard completamente listo para trabajar con datos reales.
+
+Eliminar definitivamente todos los datos de prueba.
+
+Preparar el proyecto para una futura autenticación sin modificar nuevamente la arquitectura.
+
+======================================================================
+1. ELIMINAR COMPLETAMENTE LOS DATOS MOCK
+======================================================================
+
+Actualmente siguen apareciendo asesores de ejemplo.
+
+Eso NO debe suceder.
+
+Eliminar completamente cualquier referencia a:
+
+MOCK_ADVISORS
+
+mockData
+
+sampleData
+
+seedData
+
+fakeData
+
+advisors.json con datos de ejemplo
+
+mockData.ts
+
+Eliminar completamente cualquier referencia a:
+
+Carlos Ramírez
+
+Laura Gómez
+
+Juan Pérez
+
+María López
+
+Pedro Torres
+
+Andrés Díaz
+
+Realizar una búsqueda global del proyecto y eliminar cualquier dato de prueba.
+
+======================================================================
+2. DATOS.xlsx SERÁ LA ÚNICA FUENTE DE DATOS
+======================================================================
+
+La hoja ASESORES será la única fuente de asesores.
+
+Cada vez que se ejecute:
+
+node actualizar.js DATOS.xlsx
+
+el Dashboard deberá actualizar automáticamente:
+
+• Lista de asesores.
+
+• Clientes.
+
+• Configuración.
+
+• Comisiones.
+
+• Indicadores.
+
+• Estados.
+
+Si el archivo no contiene asesores:
+
+El Dashboard deberá iniciar completamente vacío.
+
+Únicamente deberá aparecer:
+
+"Todos los asesores"
+
+sin nombres adicionales.
+
+======================================================================
+3. REGISTRO DIARIO
+======================================================================
+
+Cuando un asesor registre una venta:
+
+El estado deberá crearse automáticamente como:
+
+PENDIENTE
+
+El asesor NO podrá escoger otro estado durante el registro inicial.
+
+======================================================================
+4. ACTUALIZACIÓN DE FVC
+======================================================================
+
+El estado únicamente podrá modificarse:
+
+• El mismo día de la FVC.
+
+• Después de la FVC utilizando contraseña de Supervisor.
+
+Antes de la FVC el sistema deberá impedir cualquier actualización.
+
+======================================================================
+5. CLIENTES POR GESTIONAR HOY
+======================================================================
+
+Cuando el filtro sea:
+
+TODOS LOS ASESORES
+
+mostrar todos los clientes pendientes.
+
+Cuando se seleccione un asesor
+
+mostrar únicamente los clientes correspondientes a ese asesor.
+
+======================================================================
+6. FILTROS
+======================================================================
+
+Corregir completamente los filtros.
+
+Al cambiar:
+
+• Fecha
+
+• Asesor
+
+deberán actualizar automáticamente:
+
+KPIs
+
+Gráficos
+
+Clientes por gestionar
+
+Ranking
+
+Registro Diario
+
+Indicadores
+
+======================================================================
+7. PREPARAR EL MÓDULO DE ADMINISTRACIÓN
+======================================================================
+
+NO crear todavía Login.
+
+NO implementar todavía usuarios.
+
+NO crear pantallas nuevas.
+
+Únicamente reorganizar el código para que en el siguiente Sprint pueda existir un módulo de Administración de Asesores sin volver a modificar la arquitectura.
+
+======================================================================
+8. CONTRASEÑA DEL SUPERVISOR
+======================================================================
+
+La contraseña inicial del Supervisor será:
+
+Colombia2026*
+
+Todas las funciones protegidas deberán solicitar esta contraseña.
+
+Inicialmente deberá utilizarse para:
+
+• Actualizar estados después de la FVC.
+
+• Exportar informes.
+
+• Futuro módulo Administración de Asesores.
+
+La contraseña NO deberá quedar distribuida en múltiples archivos.
+
+Centralizar su manejo para que posteriormente pueda modificarse fácilmente por un Supervisor sin cambiar el código.
+
+======================================================================
+9. VALIDACIÓN FINAL
+======================================================================
+
+Antes de terminar verificar:
+
+✓ No existen datos mock.
+
+✓ No existen asesores inventados.
+
+✓ DATOS.xlsx controla completamente el Dashboard.
+
+✓ El Dashboard inicia vacío cuando no existe información.
+
+✓ No existe scroll horizontal.
+
+✓ Continúa siendo responsive.
+
+✓ No se rompe ninguna funcionalidad existente.
+
+✓ El proyecto compila correctamente.
+
+✓ node actualizar.js DATOS.xlsx actualiza correctamente toda la información.
+
+Al finalizar entregar un resumen indicando:
+
+• Archivos modificados.
+
+• Funcionalidades corregidas.
+
+• Funcionalidades preparadas para el siguiente Sprint.
+
+Cuando termines DETENTE.
+
+NO realices cambios adicionales.
+
+NO modifiques el diseño.
+
+NO agregues funcionalidades que no fueron solicitadas.
